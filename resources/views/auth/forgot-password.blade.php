@@ -12,7 +12,7 @@
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
         <div class="absolute inset-x-0 bottom-0 p-10 text-white">
             <h2 class="font-display text-3xl font-bold tracking-tight">{{ \App\Models\Setting::get('restaurant_name') }}</h2>
-            <p class="mt-2 max-w-md text-sm text-white/80">Reset your staff account password quickly via email.</p>
+            <p class="mt-2 max-w-md text-sm text-white/80">Reset your staff account password quickly via email OTP.</p>
         </div>
     </div>
 
@@ -30,7 +30,7 @@
                     </svg>
                 </div>
                 <h1 class="font-display text-2xl font-bold text-stone-900">Forgot password?</h1>
-                <p class="mt-1 text-sm text-stone-500">Enter your email address and we'll send you a link to reset your password.</p>
+                <p class="mt-1 text-sm text-stone-500">Enter your email address and we'll send you a 6-digit OTP to reset your password.</p>
             </div>
 
             @if (session('status'))
@@ -47,7 +47,7 @@
                 </div>
                 @error('email')<p class="text-sm font-medium text-red-600">{{ $message }}</p>@enderror
 
-                <button class="btn-primary w-full py-3">Send reset link</button>
+                <button class="btn-primary w-full py-3">Send OTP</button>
             </form>
         </div>
     </div>

@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Auth\Events\PasswordReset;
+use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
@@ -48,46 +50,70 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request)
     {
-        $request->validate(['email' => ['required', 'email']]);
+        $data = $request->validate(['email' => ['required', 'email']]);
+        $email = strtolower(trim($data['email']));
 
-        $status = Password::sendResetLink($request->only('email'));
+        $user = User::where('email', $email)->where('is_active', true)->first();
+        if (! $user) {
+            return back()->withInput($request->only('email'))->withErrors(['email' => 'We could not find an active account with that email.']);
+        }
 
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', __($status))
-            : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+        $otp = (string) random_int(100000, 999999);
+
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $email],
+            ['token' => Hash::make($otp), 'created_at' => now()]
+        );
+
+        $appName = Setting::get('restaurant_name') ?: config('app.name');
+
+        Mail::send('emails.reset-otp', [
+            'name' => $user->name,
+            'otp' => $otp,
+            'appName' => $appName,
+        ], function ($message) use ($user, $appName) {
+            $message->to($user->email, $user->name)
+                ->subject("{$appName} – Password Reset OTP");
+        });
+
+        return redirect()->route('password.reset', ['email' => $email])
+            ->with('status', 'A 6-digit OTP has been sent to your email.');
     }
 
-    public function showResetPassword(Request $request, string $token)
+    public function showResetPassword(Request $request)
     {
         return view('auth.reset-password', [
-            'token' => $token,
-            'email' => $request->query('email', ''),
+            'email' => $request->query('email', old('email', '')),
         ]);
     }
 
     public function resetPassword(Request $request)
     {
-        $request->validate([
-            'token' => ['required'],
+        $data = $request->validate([
             'email' => ['required', 'email'],
+            'otp' => ['required', 'digits:6'],
             'password' => ['required', 'min:6', 'confirmed'],
         ]);
 
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, string $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                ])->setRememberToken(Str::random(60));
+        $email = strtolower(trim($data['email']));
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
 
-                $user->save();
+        if (! $record || now()->diffInMinutes($record->created_at) > 10 || ! Hash::check($data['otp'], $record->token)) {
+            return back()->withInput($request->only('email'))->withErrors(['otp' => 'Invalid or expired OTP. Please request a new one.']);
+        }
 
-                event(new PasswordReset($user));
-            }
-        );
+        $user = User::where('email', $email)->first();
+        if (! $user) {
+            return back()->withInput($request->only('email'))->withErrors(['email' => 'Account not found.']);
+        }
 
-        return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', __($status))
-            : back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+        $user->forceFill([
+            'password' => Hash::make($data['password']),
+        ])->setRememberToken(Str::random(60));
+        $user->save();
+
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        return redirect()->route('login')->with('status', 'Password updated successfully! You can now log in.');
     }
 }

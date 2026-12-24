@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body class="min-h-screen bg-stone-100 font-sans text-stone-800 antialiased" x-data="adminShell()" x-init="start()">
+<body class="min-h-screen bg-stone-50 font-sans text-stone-800 antialiased" x-data="adminShell()" x-init="start()">
 @include('partials.toast')
 
 @php
@@ -15,24 +15,33 @@
         ['admin.tables.index', 'Tables & QR', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z', 'admin.tables.*'],
         ['admin.staff.index', 'Staff', 'M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 015-3.9m10-6.1a3 3 0 11-6 0 3 3 0 016 0zM9 8a3 3 0 11-6 0 3 3 0 016 0z', 'admin.staff.*'],
         ['admin.sales', 'Sales', 'M3 3v18h18M7 15l4-4 3 3 5-6', 'admin.sales'],
-        ['admin.payments', 'Online Payments', 'M3 7h18v10H3zM3 10h18M7 14h3', 'admin.payments'],
+        ['admin.payments', 'Payments', 'M3 7h18v10H3zM3 10h18M7 14h3', 'admin.payments'],
         ['admin.reviews', 'Reviews', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z', 'admin.reviews'],
         ['admin.settings', 'Settings', 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z', 'admin.settings'],
     ];
 @endphp
 
-{{-- Sidebar --}}
-<aside class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col bg-brand-900 text-brand-100 transition-transform lg:translate-x-0"
+{{-- Light Sidebar --}}
+<aside class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-stone-200/80 bg-white text-stone-700 transition-transform lg:translate-x-0"
        :class="nav && 'translate-x-0'">
-    <div class="px-6 py-6">
-        <div class="font-display text-xl font-bold text-white">{{ \App\Models\Setting::get('restaurant_name') }}</div>
-        <div class="text-xs text-brand-200/70">Owner Dashboard</div>
+    <div class="flex items-center gap-3 border-b border-stone-100 px-5 py-5">
+        <div class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white shadow-xs">
+            <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>
+            </svg>
+        </div>
+        <div class="min-w-0">
+            <div class="truncate font-display text-lg font-bold text-stone-900">{{ \App\Models\Setting::get('restaurant_name') }}</div>
+            <div class="text-[11px] font-medium text-stone-400">Owner Dashboard</div>
+        </div>
     </div>
-    <nav class="flex-1 space-y-0.5 overflow-y-auto px-3">
+
+    <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         @foreach ($links as [$route, $label, $icon, $pattern])
+            @php $active = request()->routeIs($pattern); @endphp
             <a href="{{ route($route) }}"
-               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium {{ request()->routeIs($pattern) ? 'bg-white/10 text-white' : 'text-brand-100/80 hover:bg-white/5 hover:text-white' }}">
-                <svg class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg>
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition {{ $active ? 'bg-brand-50 font-semibold text-brand-700' : 'font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900' }}">
+                <svg class="size-5 shrink-0 {{ $active ? 'text-brand-600' : 'text-stone-400' }}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg>
                 <span class="flex-1">{{ $label }}</span>
                 @if ($route === 'admin.orders.index')
                     <span x-show="counts.orders > 0" x-cloak x-text="counts.orders" class="grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white"></span>
@@ -41,22 +50,48 @@
                 @endif
             </a>
         @endforeach
-        <div class="my-3 border-t border-white/10"></div>
-        <a href="{{ route('kitchen.index') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-brand-100/80 hover:bg-white/5 hover:text-white">🍳 Kitchen Display ↗</a>
-        <a href="{{ route('waiter.index') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-brand-100/80 hover:bg-white/5 hover:text-white">🧑‍🍳 Waiter Screen ↗</a>
+
+        <div class="my-3 border-t border-stone-100"></div>
+
+        <a href="{{ route('kitchen.index') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 transition hover:bg-stone-50 hover:text-stone-900">
+            <svg class="size-5 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1012 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/>
+            </svg>
+            <span class="flex-1">Kitchen Display</span>
+            <svg class="size-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+
+        <a href="{{ route('waiter.index') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-600 transition hover:bg-stone-50 hover:text-stone-900">
+            <svg class="size-5 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            <span class="flex-1">Waiter Screen</span>
+            <svg class="size-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
     </nav>
-    <div class="border-t border-white/10 p-4">
-        <div class="text-sm font-semibold text-white">{{ auth()->user()->name }}</div>
-        <div class="mb-3 text-xs text-brand-200/70">{{ auth()->user()->email }}</div>
-        <form method="POST" action="{{ route('logout') }}">@csrf
-            <button class="text-xs font-semibold text-saffron-400 hover:text-saffron-100">Log out</button>
+
+    <div class="border-t border-stone-100 p-4">
+        <div class="flex items-center gap-3">
+            <div class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="truncate text-sm font-semibold text-stone-900">{{ auth()->user()->name }}</div>
+                <div class="truncate text-xs text-stone-400">{{ auth()->user()->email }}</div>
+            </div>
+        </div>
+        <form method="POST" action="{{ route('logout') }}" class="mt-3">@csrf
+            <button class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-stone-500 transition hover:bg-red-50 hover:text-red-600">
+                <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                Log out
+            </button>
         </form>
     </div>
 </aside>
-<div x-show="nav" x-cloak @click="nav=false" class="fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+<div x-show="nav" x-cloak @click="nav=false" class="fixed inset-0 z-40 bg-black/30 backdrop-blur-xs lg:hidden"></div>
 
 <div class="lg:pl-64">
-    <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur sm:px-8">
+    <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-stone-200/80 bg-white/90 px-4 py-3 backdrop-blur sm:px-8">
         <button @click="nav=true" class="relative lg:hidden rounded-lg p-1.5 ring-1 ring-stone-200">
             <span x-show="counts.orders + counts.payments > 0" x-cloak x-text="counts.orders + counts.payments" class="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white"></span>
             <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -86,10 +121,10 @@
                         const r = await api(@js(route('admin.notifications')));
                         if (r.orders > this.counts.orders) {
                             ding();
-                            Alpine.store('toast').show('🔔 New order ' + (r.latest || ''));
+                            Alpine.store('toast').show('New order ' + (r.latest || ''));
                         } else if (r.payments > this.counts.payments) {
                             ding();
-                            Alpine.store('toast').show('💳 Online payment received');
+                            Alpine.store('toast').show('Online payment received');
                         }
                         this.counts = r;
                         this.paint();

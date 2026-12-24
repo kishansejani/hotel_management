@@ -19,7 +19,7 @@ class TableController extends Controller
 
     public function show(DiningTable $table)
     {
-        $table->load(['orders' => fn ($q) => $q->with('items')->latest()->take(20)]);
+        $table->load(['orders' => fn ($q) => $q->with('items')->orderByDesc('order_number')->orderByDesc('id')->take(20)]);
 
         return view('admin.tables.show', compact('table'));
     }
@@ -36,6 +36,14 @@ class TableController extends Controller
         $table->update($this->validated($request, $table));
 
         return redirect()->route('admin.tables.index')->with('success', 'Table updated.');
+    }
+
+    public function updateSeats(Request $request, DiningTable $table)
+    {
+        $data = $request->validate(['seats' => ['required', 'integer', 'min:1', 'max:50']]);
+        $table->update(['seats' => $data['seats']]);
+
+        return response()->json(['ok' => true, 'seats' => $table->seats]);
     }
 
     public function destroy(DiningTable $table)

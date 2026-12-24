@@ -1,72 +1,111 @@
 @extends('layouts.admin', ['title' => 'Orders'])
 
 @section('content')
-<form method="GET" class="mb-4 flex flex-wrap gap-2">
-    <select name="status" class="input w-40" onchange="this.form.submit()">
-        <option value="">All statuses</option>
-        @foreach (\App\Models\Order::STATUSES as $k => $v)
-            <option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>
-        @endforeach
-    </select>
-    <select name="payment" class="input w-40" onchange="this.form.submit()">
-        <option value="">Any payment</option>
-        @foreach (['unpaid' => 'Unpaid', 'requested' => 'Bill requested', 'paid' => 'Paid'] as $k => $v)
-            <option value="{{ $k }}" @selected(request('payment') === $k)>{{ $v }}</option>
-        @endforeach
-    </select>
-    <select name="table" class="input w-36" onchange="this.form.submit()">
-        <option value="">All tables</option>
-        @foreach ($tables as $t)
-            <option value="{{ $t->id }}" @selected(request('table') == $t->id)>{{ $t->name }}</option>
-        @endforeach
-    </select>
-    <input type="date" name="date" value="{{ request('date') }}" class="input w-44" onchange="this.form.submit()">
-    @if (request()->hasAny(['status', 'payment', 'table', 'date']))
-        <a href="{{ route('admin.orders.index') }}" class="btn-light">Clear</a>
-    @endif
-</form>
+<div x-data="smartTable('orders', [
+    { key: 'order', label: 'Order' },
+    { key: 'table', label: 'Table' },
+    { key: 'items', label: 'Items' },
+    { key: 'status', label: 'Status' },
+    { key: 'payment', label: 'Payment' },
+    { key: 'total', label: 'Total' },
+    { key: 'time', label: 'Time' },
+])">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <form method="GET" class="flex flex-wrap items-center gap-2">
+            <x-select name="status"
+                      :options="\App\Models\Order::STATUSES"
+                      :value="request('status')"
+                      placeholder="All statuses"
+                      :auto-submit="true"
+                      class="w-40" />
 
-<div x-data="liveOrders({{ (int) \App\Models\Order::max('id') }})" x-init="start()">
-    <div x-show="newCount" x-cloak class="mb-3 flex items-center justify-between rounded-xl bg-saffron-50 px-4 py-2.5 text-sm ring-1 ring-saffron-100">
-        <span class="font-semibold text-saffron-600" x-text="'New orders arrived'"></span>
-        <button onclick="location.reload()" class="btn-accent btn-sm">Refresh</button>
+            <x-select name="payment"
+                      :options="['unpaid' => 'Unpaid', 'requested' => 'Bill requested', 'paid' => 'Paid']"
+                      :value="request('payment')"
+                      placeholder="Any payment"
+                      :auto-submit="true"
+                      class="w-40" />
+
+            <x-select name="table"
+                      :options="$tables->pluck('name', 'id')->all()"
+                      :value="request('table')"
+                      placeholder="All tables"
+                      :auto-submit="true"
+                      class="w-36" />
+
+            <input type="date" name="date" value="{{ request('date') }}" class="input w-40 py-2" onchange="this.form.submit()">
+
+            @if (request()->hasAny(['status', 'payment', 'table', 'date']))
+                <a href="{{ route('admin.orders.index') }}" class="btn-light btn-sm">Clear</a>
+            @endif
+        </form>
+
+        <x-table-columns />
+    </div>
+
+    <div x-data="liveOrders({{ (int) \App\Models\Order::max('id') }})" x-init="start()">
+        <div x-show="newCount" x-cloak class="mb-3 flex items-center justify-between rounded-xl bg-saffron-50 px-4 py-2.5 text-sm ring-1 ring-saffron-100">
+            <span class="font-semibold text-saffron-600">New orders arrived</span>
+            <button onclick="location.reload()" class="btn-accent btn-sm">Refresh</button>
+        </div>
+    </div>
+
+    <div class="card overflow-x-auto">
+        <table class="table-basic">
+            <thead>
+                <tr>
+                    <x-th-sort col="order" :index="0" label="Order" />
+                    <x-th-sort col="table" :index="1" label="Table" />
+                    <x-th-sort col="items" :index="2" label="Items" />
+                    <x-th-sort col="status" :index="3" label="Status" />
+                    <x-th-sort col="payment" :index="4" label="Payment" />
+                    <x-th-sort col="total" :index="5" label="Total" />
+                    <x-th-sort col="time" :index="6" label="Time" />
+                    <th class="w-16 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody x-ref="tbody">
+            @forelse ($orders as $o)
+                <tr data-row>
+                    <td x-show="isVisible('order')" data-sort="{{ $o->order_number }}">
+                        <a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700 hover:underline">#{{ $o->order_number }}</a>
+                    </td>
+                    <td x-show="isVisible('table')">{{ $o->diningTable->name }}</td>
+                    <td x-show="isVisible('items')" class="max-w-[260px] truncate text-stone-600">{{ $o->items->map(fn($i) => $i->quantity.'× '.$i->name)->implode(', ') }}</td>
+                    <td x-show="isVisible('status')" data-sort="{{ $o->status }}">
+                        <form method="POST" action="{{ route('admin.orders.status', $o) }}">
+                            @csrf
+                            <x-select name="status"
+                                      :options="\App\Models\Order::STATUSES"
+                                      :value="$o->status"
+                                      placeholder=""
+                                      size="sm"
+                                      :auto-submit="true"
+                                      class="w-36" />
+                        </form>
+                    </td>
+                    <td x-show="isVisible('payment')" data-sort="{{ $o->payment_status }}">
+                        <x-status :status="$o->payment_status" />
+                        @if ($o->payment_method)<div class="mt-0.5 text-[11px] text-stone-500">{{ \App\Models\Order::PAYMENT_METHODS[$o->payment_method] ?? $o->payment_method }}</div>@endif
+                    </td>
+                    <td x-show="isVisible('total')" data-sort="{{ $o->total }}" class="font-semibold">{{ \App\Models\Setting::money($o->total) }}</td>
+                    <td x-show="isVisible('time')" data-sort="{{ $o->created_at->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $o->created_at->format('d M, h:i A') }}</td>
+                    <td class="text-right">
+                        <a href="{{ route('admin.orders.show', $o) }}"
+                           class="inline-flex size-8 items-center justify-center rounded-lg text-stone-500 ring-1 ring-stone-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200"
+                           title="View order">
+                            <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </a>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="8" class="py-10 text-center text-stone-500">No orders found.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
     </div>
 </div>
-
-<div class="card overflow-x-auto">
-    <table class="table-basic">
-        <thead><tr><th>Order</th><th>Table</th><th>Items</th><th>Status</th><th>Payment</th><th>Total</th><th>Time</th><th></th></tr></thead>
-        <tbody>
-        @forelse ($orders as $o)
-            <tr>
-                <td><a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700">#{{ $o->order_number }}</a></td>
-                <td>{{ $o->diningTable->name }}</td>
-                <td class="max-w-[260px] truncate text-stone-600">{{ $o->items->map(fn($i) => $i->quantity.'× '.$i->name)->implode(', ') }}</td>
-                <td>
-                    <form method="POST" action="{{ route('admin.orders.status', $o) }}">
-                        @csrf
-                        <select name="status" onchange="this.form.submit()" class="rounded-lg border-0 bg-stone-50 py-1 pl-2 pr-7 text-xs font-semibold ring-1 ring-stone-200">
-                            @foreach (\App\Models\Order::STATUSES as $k => $v)
-                                <option value="{{ $k }}" @selected($o->status === $k)>{{ $v }}</option>
-                            @endforeach
-                        </select>
-                    </form>
-                </td>
-                <td>
-                    <x-status :status="$o->payment_status" />
-                    @if ($o->payment_method)<div class="mt-0.5 text-[11px] text-stone-500">{{ \App\Models\Order::PAYMENT_METHODS[$o->payment_method] ?? $o->payment_method }}</div>@endif
-                </td>
-                <td class="font-semibold">{{ \App\Models\Setting::money($o->total) }}</td>
-                <td class="whitespace-nowrap text-stone-500">{{ $o->created_at->format('d M, h:i A') }}</td>
-                <td><a href="{{ route('admin.orders.show', $o) }}" class="btn-light btn-sm">View</a></td>
-            </tr>
-        @empty
-            <tr><td colspan="8" class="py-10 text-center text-stone-500">No orders found.</td></tr>
-        @endforelse
-        </tbody>
-    </table>
-</div>
-<div class="mt-4">{{ $orders->links() }}</div>
+<div class="mt-5">{{ $orders->links() }}</div>
 @endsection
 
 @push('scripts')

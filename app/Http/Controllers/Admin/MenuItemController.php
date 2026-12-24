@@ -94,7 +94,7 @@ class MenuItemController extends Controller
             'image_url' => ['nullable', 'url', 'max:500'],
         ]);
 
-        $data['is_veg'] = $request->boolean('is_veg');
+        $data['is_veg'] = true;
         $data['is_available'] = $request->boolean('is_available');
         $data['sort_order'] = $data['sort_order'] ?? 0;
 

@@ -4,38 +4,91 @@
 <div class="grid gap-6 lg:grid-cols-3">
     <form method="POST" action="{{ route('admin.categories.store') }}" class="card h-fit space-y-4 p-5">
         @csrf
-        <h3 class="font-bold">Add category</h3>
+        <h3 class="font-bold text-stone-900">Add category</h3>
         <div><label class="label">Name</label><input name="name" required class="input" placeholder="e.g. Soups"></div>
         <div><label class="label">Sort order</label><input name="sort_order" type="number" min="0" value="{{ $categories->count() }}" class="input"></div>
         <input type="hidden" name="is_active" value="1">
         <button class="btn-primary w-full">Add</button>
     </form>
 
-    <div class="card overflow-hidden lg:col-span-2">
-        <table class="table-basic">
-            <thead><tr><th>Name</th><th>Order</th><th>Items</th><th>Visible</th><th></th></tr></thead>
-            <tbody>
-            @foreach ($categories as $c)
-                <tr x-data="{ edit: false }">
-                    <td colspan="5" class="!p-0">
-                        <form method="POST" action="{{ route('admin.categories.update', $c) }}" class="grid grid-cols-[1fr_80px_60px_70px_auto] items-center gap-3 px-4 py-3">
-                            @csrf @method('PUT')
-                            <input name="name" value="{{ $c->name }}" class="input py-1.5" :readonly="!edit" :class="!edit && 'ring-0 bg-transparent px-0 font-semibold'">
-                            <input name="sort_order" type="number" min="0" value="{{ $c->sort_order }}" class="input py-1.5" :readonly="!edit" :class="!edit && 'ring-0 bg-transparent px-0'">
-                            <a href="{{ route('admin.menu.index', ['category' => $c->id]) }}" class="text-brand-700 underline">{{ $c->menu_items_count }}</a>
-                            <label class="flex items-center"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked($c->is_active) onchange="this.form.submit()" class="size-4 rounded text-brand-600"></label>
-                            <div class="flex justify-end gap-2">
-                                <button type="button" x-show="!edit" @click="edit = true" class="btn-light btn-sm">Edit</button>
-                                <button x-show="edit" x-cloak class="btn-primary btn-sm">Save</button>
-                                <button type="submit" form="del-{{ $c->id }}" class="btn-sm btn text-red-600 hover:bg-red-50" onclick="return confirm('Delete this category?')">Delete</button>
+    <div class="lg:col-span-2"
+         x-data="smartTable('categories', [
+            { key: 'name', label: 'Name' },
+            { key: 'order', label: 'Order' },
+            { key: 'items', label: 'Items' },
+            { key: 'visible', label: 'Visible' },
+         ])">
+        <div class="mb-3 flex items-center justify-between">
+            <div class="text-xs font-medium text-stone-500">Click column headers to sort</div>
+            <x-table-columns />
+        </div>
+
+        <div class="card overflow-x-auto">
+            <table class="table-basic">
+                <thead>
+                    <tr>
+                        <x-th-sort col="name" :index="0" label="Name" />
+                        <x-th-sort col="order" :index="1" label="Order" class="w-24" />
+                        <x-th-sort col="items" :index="2" label="Items" class="w-20" />
+                        <x-th-sort col="visible" :index="3" label="Visible" class="w-24" />
+                        <th class="w-28 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody x-ref="tbody">
+                @forelse ($categories as $c)
+                    <tr data-row x-data="{ edit: false }">
+                        <td x-show="isVisible('name')" data-sort="{{ $c->name }}">
+                            <input form="upd-{{ $c->id }}" name="name" value="{{ $c->name }}"
+                                   class="input py-1.5"
+                                   :readonly="!edit"
+                                   :class="!edit && 'ring-0 bg-transparent px-0 font-semibold text-stone-900'">
+                        </td>
+                        <td x-show="isVisible('order')" data-sort="{{ $c->sort_order }}">
+                            <input form="upd-{{ $c->id }}" name="sort_order" type="number" min="0" value="{{ $c->sort_order }}"
+                                   class="input w-20 py-1.5"
+                                   :readonly="!edit"
+                                   :class="!edit && 'ring-0 bg-transparent px-0 text-stone-700'">
+                        </td>
+                        <td x-show="isVisible('items')" data-sort="{{ $c->menu_items_count }}">
+                            <a href="{{ route('admin.menu.index', ['category' => $c->id]) }}" class="font-semibold text-brand-700 hover:underline">{{ $c->menu_items_count }}</a>
+                        </td>
+                        <td x-show="isVisible('visible')" data-sort="{{ $c->is_active ? 1 : 0 }}">
+                            <input form="upd-{{ $c->id }}" type="hidden" name="is_active" value="0">
+                            <input form="upd-{{ $c->id }}" type="checkbox" name="is_active" value="1" @checked($c->is_active) onchange="document.getElementById('upd-{{ $c->id }}').submit()"
+                                   class="size-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500">
+                        </td>
+                        <td class="text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                <button type="button" x-show="!edit" @click="edit = true"
+                                        class="inline-flex size-8 items-center justify-center rounded-lg text-stone-600 ring-1 ring-stone-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200"
+                                        title="Edit">
+                                    <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                </button>
+                                <button type="submit" form="upd-{{ $c->id }}" x-show="edit" x-cloak
+                                        class="inline-flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white transition hover:bg-brand-700"
+                                        title="Save">
+                                    <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                </button>
+                                <button type="submit" form="del-{{ $c->id }}"
+                                        class="inline-flex size-8 items-center justify-center rounded-lg text-red-600 ring-1 ring-red-100 transition hover:bg-red-50 hover:ring-red-200"
+                                        title="Delete"
+                                        onclick="return confirm('Delete this category?')">
+                                    <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
                             </div>
-                        </form>
-                        <form id="del-{{ $c->id }}" method="POST" action="{{ route('admin.categories.destroy', $c) }}">@csrf @method('DELETE')</form>
-                    </td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="py-10 text-center text-stone-500">No categories yet.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @foreach ($categories as $c)
+            <form id="upd-{{ $c->id }}" method="POST" action="{{ route('admin.categories.update', $c) }}" class="hidden">@csrf @method('PUT')</form>
+            <form id="del-{{ $c->id }}" method="POST" action="{{ route('admin.categories.destroy', $c) }}" class="hidden">@csrf @method('DELETE')</form>
+        @endforeach
     </div>
 </div>
 @endsection

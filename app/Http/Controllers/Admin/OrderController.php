@@ -19,7 +19,8 @@ class OrderController extends Controller
             ->when($request->payment, fn ($q, $p) => $q->where('payment_status', $p))
             ->when($request->table, fn ($q, $t) => $q->where('dining_table_id', $t))
             ->when($request->date, fn ($q, $d) => $q->whereDate('created_at', $d))
-            ->latest()
+            ->orderByDesc('order_number')
+            ->orderByDesc('id')
             ->paginate(25)
             ->withQueryString();
 
@@ -56,8 +57,33 @@ class OrderController extends Controller
 
     public function markPaid(Request $request, Order $order)
     {
-        $data = $request->validate(['method' => ['required', Rule::in(array_keys(Order::PAYMENT_METHODS))]]);
-        $order->update(['payment_status' => 'paid', 'payment_method' => $data['method'], 'paid_at' => now()]);
+        $data = $request->validate([
+            'method' => ['required', Rule::in(array_keys(Order::PAYMENT_METHODS))],
+            'cash_amount' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $total = (float) $order->total;
+        $cashAmount = null;
+        $onlineAmount = null;
+
+        if ($data['method'] === 'split') {
+            $cashAmount = min($total, max(0, (float) ($data['cash_amount'] ?? 0)));
+            $onlineAmount = round($total - $cashAmount, 2);
+        } elseif (in_array($data['method'], ['cash', 'counter'], true)) {
+            $cashAmount = $total;
+            $onlineAmount = 0;
+        } elseif ($data['method'] === 'online') {
+            $cashAmount = 0;
+            $onlineAmount = $total;
+        }
+
+        $order->update([
+            'payment_status' => 'paid',
+            'payment_method' => $data['method'],
+            'cash_amount' => $cashAmount,
+            'online_amount' => $onlineAmount,
+            'paid_at' => now(),
+        ]);
 
         return back()->with('success', "Order #{$order->order_number} marked as paid.");
     }

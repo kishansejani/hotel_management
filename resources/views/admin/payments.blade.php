@@ -1,51 +1,240 @@
-@extends('layouts.admin', ['title' => 'Online Payments'])
+@extends('layouts.admin', ['title' => 'Payments'])
+
+@section('actions')
+    <div x-data>
+        <button type="button" @click="$dispatch('open-record-payment')" class="btn-primary btn-sm">
+            <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Record payment
+        </button>
+    </div>
+@endsection
 
 @section('content')
-<div class="mb-6 grid gap-4 md:grid-cols-3">
+@php $m = fn ($v) => \App\Models\Setting::money($v); @endphp
+
+{{-- Period & Method Filters --}}
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="inline-flex rounded-xl bg-white p-1 ring-1 ring-stone-200/80 shadow-xs">
+        @foreach (['today' => 'Today', 'week' => 'Last Week', 'month' => 'Last Month', 'all' => 'All Time'] as $k => $label)
+            <a href="{{ route('admin.payments', array_filter(['period' => $k, 'method' => $method])) }}"
+               class="rounded-lg px-3 py-1.5 text-xs font-semibold transition {{ $period === $k ? 'bg-brand-600 text-white shadow-xs' : 'text-stone-600 hover:bg-stone-50 hover:text-stone-900' }}">
+                {{ $label }}
+            </a>
+        @endforeach
+    </div>
+
+    <form method="GET" class="flex items-center gap-2">
+        <input type="hidden" name="period" value="{{ $period }}">
+        <x-select name="method"
+                  :options="['cash' => 'Cash / Counter', 'online' => 'Online', 'split' => 'Cash + Online']"
+                  :value="$method"
+                  placeholder="All methods"
+                  :auto-submit="true"
+                  class="w-44" />
+    </form>
+</div>
+
+{{-- Summary Cards --}}
+<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <div class="card p-5">
-        <div class="text-sm text-stone-500">Razorpay</div>
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-stone-400">Total Received</span>
+            <span class="grid size-8 place-items-center rounded-lg bg-brand-50 text-brand-600">
+                <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+        </div>
+        <div class="mt-2 text-2xl font-bold text-stone-900">{{ $m($grandTotal) }}</div>
+    </div>
+
+    <div class="card p-5">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-stone-400">Cash Received</span>
+            <span class="grid size-8 place-items-center rounded-lg bg-saffron-50 text-saffron-600">
+                <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </span>
+        </div>
+        <div class="mt-2 text-2xl font-bold text-stone-900">{{ $m($cashTotal) }}</div>
+    </div>
+
+    <div class="card p-5">
+        <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-stone-400">Online Received</span>
+            <span class="grid size-8 place-items-center rounded-lg bg-sky-50 text-sky-600">
+                <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            </span>
+        </div>
+        <div class="mt-2 text-2xl font-bold text-stone-900">{{ $m($onlineTotal) }}</div>
+    </div>
+
+    <div class="card p-5">
+        <div class="text-xs font-semibold uppercase tracking-wide text-stone-400">Razorpay</div>
         @if ($enabled)
-            <div class="mt-1 text-lg font-bold text-brand-700">✅ Connected</div>
-            <div class="text-xs text-stone-500">Mode: {{ str_starts_with(config('services.razorpay.key_id'), 'rzp_live') ? 'LIVE' : 'TEST' }}</div>
+            <div class="mt-2 inline-flex items-center gap-1.5 text-base font-bold text-brand-700">
+                <svg class="size-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Connected ({{ str_starts_with(config('services.razorpay.key_id'), 'rzp_live') ? 'LIVE' : 'TEST' }})</span>
+            </div>
         @else
-            <div class="mt-1 text-lg font-bold text-amber-700">⚠️ Not set up</div>
-            <div class="text-xs text-stone-500">Add RAZORPAY_KEY_ID &amp; RAZORPAY_KEY_SECRET in .env</div>
+            <div class="mt-2 inline-flex items-center gap-1.5 text-base font-bold text-amber-700">
+                <svg class="size-5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span>Not set up</span>
+            </div>
+            <div class="mt-0.5 text-[11px] text-stone-500">Add RAZORPAY_KEY_ID &amp; SECRET in .env</div>
         @endif
-    </div>
-    <div class="card p-5">
-        <div class="text-sm text-stone-500">Received online today</div>
-        <div class="mt-1 text-2xl font-bold">{{ \App\Models\Setting::money($todayTotal) }}</div>
-    </div>
-    <div class="card p-5">
-        <div class="text-sm text-stone-500">Webhook URL (paste in Razorpay)</div>
-        <code class="mt-1 block break-all text-xs">{{ $webhookUrl }}</code>
-        <div class="mt-1 text-xs text-stone-500">Events: payment.captured, payment.failed, order.paid</div>
     </div>
 </div>
 
-<div class="card overflow-x-auto">
-    <table class="table-basic">
-        <thead><tr><th>Date</th><th>Table</th><th>Amount</th><th>Status</th><th>Method</th><th>Razorpay IDs</th></tr></thead>
-        <tbody>
-        @forelse ($payments as $p)
-            <tr>
-                <td class="whitespace-nowrap text-stone-500">{{ $p->created_at->format('d M, h:i A') }}</td>
-                <td>{{ $p->diningTable?->name }}</td>
-                <td class="font-semibold">{{ \App\Models\Setting::money($p->amount) }}</td>
-                <td>
-                    <span class="badge {{ ['paid' => 'bg-brand-50 text-brand-700', 'failed' => 'bg-red-50 text-red-600'][$p->status] ?? 'bg-stone-100 text-stone-600' }}">
-                        {{ ['created' => 'Started', 'paid' => 'Paid', 'failed' => 'Failed'][$p->status] ?? $p->status }}
-                    </span>
-                    @if ($p->error)<div class="mt-0.5 text-[11px] text-red-600">{{ $p->error }}</div>@endif
-                </td>
-                <td class="uppercase text-stone-600">{{ $p->method ?? '–' }}</td>
-                <td class="font-mono text-[11px] text-stone-500">{{ $p->provider_order_id }}<br>{{ $p->provider_payment_id }}</td>
-            </tr>
-        @empty
-            <tr><td colspan="6" class="py-10 text-center text-stone-500">No online payments yet.</td></tr>
-        @endforelse
-        </tbody>
-    </table>
+{{-- Payments History Table with Sorting & Column Picker --}}
+<div x-data="smartTable('payments', [
+    { key: 'date', label: 'Date' },
+    { key: 'order', label: 'Order' },
+    { key: 'table', label: 'Table' },
+    { key: 'amount', label: 'Amount' },
+    { key: 'method', label: 'Method' },
+    { key: 'breakdown', label: 'Cash / Online' },
+    { key: 'ref', label: 'Reference' },
+])">
+    <div class="mb-3 flex items-center justify-between">
+        <div class="text-xs font-medium text-stone-500">Click any column header to sort ASC/DESC</div>
+        <x-table-columns />
+    </div>
+
+    <div class="card overflow-x-auto">
+        <table class="table-basic">
+            <thead>
+                <tr>
+                    <x-th-sort col="date" :index="0" label="Date" />
+                    <x-th-sort col="order" :index="1" label="Order" />
+                    <x-th-sort col="table" :index="2" label="Table" />
+                    <x-th-sort col="amount" :index="3" label="Amount" />
+                    <x-th-sort col="method" :index="4" label="Method" />
+                    <x-th-sort col="breakdown" :index="5" label="Cash / Online" />
+                    <x-th-sort col="ref" :index="6" label="Reference" />
+                </tr>
+            </thead>
+            <tbody x-ref="tbody">
+            @forelse ($orders as $o)
+                @php
+                    $rzp = $o->payment_id ? ($razorpayIds[$o->payment_id] ?? null) : null;
+                    $paidAt = $o->paid_at ?? $o->created_at;
+                    if ($o->payment_method === 'split') {
+                        $cAmt = (float) ($o->cash_amount ?? 0);
+                        $oAmt = (float) ($o->online_amount ?? max(0, (float) $o->total - $cAmt));
+                    } elseif ($o->payment_method === 'online') {
+                        $cAmt = 0; $oAmt = (float) $o->total;
+                    } else {
+                        $cAmt = (float) $o->total; $oAmt = 0;
+                    }
+                @endphp
+                <tr data-row>
+                    <td x-show="isVisible('date')" data-sort="{{ $paidAt->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $paidAt->format('d M Y, h:i A') }}</td>
+                    <td x-show="isVisible('order')" data-sort="{{ $o->order_number }}">
+                        <a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700 hover:underline">#{{ $o->order_number }}</a>
+                    </td>
+                    <td x-show="isVisible('table')">{{ $o->diningTable?->name ?? '–' }}</td>
+                    <td x-show="isVisible('amount')" data-sort="{{ $o->total }}" class="font-semibold text-stone-900">{{ $m($o->total) }}</td>
+                    <td x-show="isVisible('method')">
+                        @if ($o->payment_method === 'online')
+                            <span class="badge bg-sky-50 text-sky-700">Online</span>
+                        @elseif ($o->payment_method === 'split')
+                            <span class="badge bg-purple-50 text-purple-700">Cash + Online</span>
+                        @elseif ($o->payment_method === 'counter')
+                            <span class="badge bg-saffron-50 text-saffron-700">Counter (Cash)</span>
+                        @else
+                            <span class="badge bg-brand-50 text-brand-700">Cash at Table</span>
+                        @endif
+                    </td>
+                    <td x-show="isVisible('breakdown')" data-sort="{{ $cAmt }}" class="text-xs">
+                        @if ($cAmt > 0)<span class="font-medium text-stone-700">Cash: {{ $m($cAmt) }}</span>@endif
+                        @if ($cAmt > 0 && $oAmt > 0)<span class="mx-1 text-stone-300">|</span>@endif
+                        @if ($oAmt > 0)<span class="font-medium text-sky-700">Online: {{ $m($oAmt) }}</span>@endif
+                    </td>
+                    <td x-show="isVisible('ref')" class="font-mono text-[11px] text-stone-500">
+                        @if ($rzp)
+                            {{ $rzp->provider_order_id }}<br>{{ $rzp->provider_payment_id }}
+                        @else
+                            –
+                        @endif
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="7" class="py-10 text-center text-stone-500">No payments found for this period.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
-<div class="mt-4">{{ $payments->links() }}</div>
+<div class="mt-4">{{ $orders->links() }}</div>
+
+{{-- Modal: Record Cash / Online / Split Payment for an Unpaid Order --}}
+<div x-data="{
+        open: false,
+        orderId: '',
+        orderTotal: 0,
+        method: 'cash',
+        cashAmount: '',
+        orders: @js($unpaidOrders->map(fn($u) => [
+            'id' => $u->id,
+            'label' => '#'.$u->order_number.' · '.($u->diningTable?->name ?? 'Table').' · '.$m($u->total),
+            'total' => (float) $u->total,
+        ])->values()),
+        selectOrder(id) {
+            this.orderId = id;
+            const found = this.orders.find(o => String(o.id) === String(id));
+            this.orderTotal = found ? found.total : 0;
+            this.cashAmount = found ? (found.total / 2).toFixed(2) : '';
+        }
+     }"
+     @open-record-payment.window="open = true"
+     @keydown.escape.window="open = false"
+     x-show="open" x-cloak
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs"
+     @click.self="open = false">
+    <div class="card w-full max-w-md bg-white p-6 shadow-xl">
+        <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-base font-bold text-stone-900">Record Order Payment</h3>
+            <button type="button" @click="open = false" class="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        @if ($unpaidOrders->isEmpty())
+            <p class="py-6 text-center text-sm text-stone-500">All active orders are already paid!</p>
+        @else
+            <form method="POST" :action="'/admin/orders/' + orderId + '/paid'" class="space-y-4">
+                @csrf
+                <div>
+                    <label class="label">Select Unpaid Order</label>
+                    <select required class="input" x-model="orderId" @change="selectOrder($event.target.value)">
+                        <option value="">Choose order…</option>
+                        <template x-for="o in orders" :key="o.id">
+                            <option :value="o.id" x-text="o.label"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label">Payment Method</label>
+                    <select name="method" x-model="method" class="input">
+                        @foreach (\App\Models\Order::PAYMENT_METHODS as $k => $v)
+                            <option value="{{ $k }}">{{ $v }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div x-show="method === 'split' && orderId" x-cloak class="rounded-xl bg-stone-50 p-3.5 ring-1 ring-stone-200 space-y-2">
+                    <div>
+                        <label class="label">Cash Amount Paid</label>
+                        <input type="number" step="0.01" min="0" :max="orderTotal" name="cash_amount" x-model="cashAmount" class="input">
+                    </div>
+                    <div class="flex justify-between text-xs font-semibold text-stone-600">
+                        <span>Remaining Online Amount:</span>
+                        <span class="text-sky-700" x-text="money(Math.max(0, orderTotal - Number(cashAmount || 0)))"></span>
+                    </div>
+                </div>
+
+                <button type="submit" :disabled="!orderId" class="btn-primary w-full">Mark as Paid</button>
+            </form>
+        @endif
+    </div>
+</div>
 @endsection

@@ -2,7 +2,10 @@
 
 @section('actions')
     <a href="{{ route('admin.orders.index') }}" class="btn-light btn-sm">← Orders</a>
-    <button onclick="window.print()" class="btn-light btn-sm">🖨 Print</button>
+    <button onclick="window.print()" class="btn-light btn-sm inline-flex items-center gap-1.5">
+        <svg class="size-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Print
+    </button>
 @endsection
 
 @section('content')
@@ -44,32 +47,50 @@
             <h3 class="mb-3 font-bold">Status</h3>
             <form method="POST" action="{{ route('admin.orders.status', $order) }}" class="flex gap-2">
                 @csrf
-                <select name="status" class="input">
-                    @foreach (\App\Models\Order::STATUSES as $k => $v)
-                        <option value="{{ $k }}" @selected($order->status === $k)>{{ $v }}</option>
-                    @endforeach
-                </select>
+                <x-select name="status" :options="\App\Models\Order::STATUSES" :value="$order->status" placeholder="" class="flex-1" />
                 <button class="btn-primary">Update</button>
             </form>
-            <ol class="mt-4 space-y-1 text-sm text-stone-600">
-                <li>📝 Received: {{ $order->created_at->format('h:i A') }}</li>
-                <li>👨‍🍳 Preparing: {{ $order->preparing_at?->format('h:i A') ?? '–' }}</li>
-                <li>🔔 Ready: {{ $order->ready_at?->format('h:i A') ?? '–' }}</li>
-                <li>🍽️ Served: {{ $order->served_at?->format('h:i A') ?? '–' }}</li>
+            <ol class="mt-4 space-y-2 text-sm text-stone-600">
+                <li class="flex items-center gap-2"><span class="size-2 rounded-full bg-brand-500"></span> Received: {{ $order->created_at->format('h:i A') }}</li>
+                <li class="flex items-center gap-2"><span class="size-2 rounded-full {{ $order->preparing_at ? 'bg-saffron-500' : 'bg-stone-200' }}"></span> Preparing: {{ $order->preparing_at?->format('h:i A') ?? '–' }}</li>
+                <li class="flex items-center gap-2"><span class="size-2 rounded-full {{ $order->ready_at ? 'bg-sky-500' : 'bg-stone-200' }}"></span> Ready: {{ $order->ready_at?->format('h:i A') ?? '–' }}</li>
+                <li class="flex items-center gap-2"><span class="size-2 rounded-full {{ $order->served_at ? 'bg-green-600' : 'bg-stone-200' }}"></span> Served: {{ $order->served_at?->format('h:i A') ?? '–' }}</li>
             </ol>
         </div>
-        <div class="card p-5">
+
+        <div class="card p-5" x-data="{ method: '{{ $order->payment_method ?: 'cash' }}', cashAmount: '{{ round((float) $order->total / 2, 2) }}', total: {{ (float) $order->total }} }">
             <h3 class="mb-3 font-bold">Payment</h3>
             @if ($order->payment_status === 'paid')
-                <p class="text-sm">✅ Paid via <b>{{ \App\Models\Order::PAYMENT_METHODS[$order->payment_method] ?? $order->payment_method }}</b> at {{ $order->paid_at?->format('h:i A') }}</p>
+                <div class="flex items-start gap-2 text-sm text-brand-700">
+                    <svg class="mt-0.5 size-4 shrink-0 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div>
+                        Paid via <b>{{ \App\Models\Order::PAYMENT_METHODS[$order->payment_method] ?? $order->payment_method }}</b> at {{ $order->paid_at?->format('h:i A') }}
+                        @if ($order->payment_method === 'split')
+                            <div class="mt-1 text-xs text-stone-600">Cash: <b>{{ $m($order->cash_amount) }}</b> · Online: <b>{{ $m($order->online_amount) }}</b></div>
+                        @endif
+                    </div>
+                </div>
             @else
-                <form method="POST" action="{{ route('admin.orders.paid', $order) }}" class="space-y-2">
+                <form method="POST" action="{{ route('admin.orders.paid', $order) }}" class="space-y-3">
                     @csrf
-                    <select name="method" class="input">
-                        @foreach (\App\Models\Order::PAYMENT_METHODS as $k => $v)
-                            <option value="{{ $k }}" @selected($order->payment_method === $k)>{{ $v }}</option>
-                        @endforeach
-                    </select>
+                    <div>
+                        <label class="label">Method</label>
+                        <select name="method" x-model="method" class="input">
+                            @foreach (\App\Models\Order::PAYMENT_METHODS as $k => $v)
+                                <option value="{{ $k }}">{{ $v }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div x-show="method === 'split'" x-cloak class="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200 space-y-2">
+                        <div>
+                            <label class="label">Cash Amount</label>
+                            <input type="number" step="0.01" min="0" :max="total" name="cash_amount" x-model="cashAmount" class="input">
+                        </div>
+                        <div class="flex justify-between text-xs font-semibold text-stone-600">
+                            <span>Online Amount:</span>
+                            <span class="text-sky-700" x-text="money(Math.max(0, total - Number(cashAmount || 0)))"></span>
+                        </div>
+                    </div>
                     <button class="btn-primary w-full">Mark as paid</button>
                 </form>
             @endif

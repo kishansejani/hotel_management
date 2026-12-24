@@ -49,8 +49,8 @@
                             <div class="flex min-w-0 flex-1 flex-col">
                                 <button @click="open(item)" class="text-left">
                                     <div class="flex items-center gap-1.5">
-                                        <span class="grid size-3.5 shrink-0 place-items-center rounded-sm border" :class="item.is_veg ? 'border-green-600' : 'border-red-600'">
-                                            <span class="size-1.5 rounded-full" :class="item.is_veg ? 'bg-green-600' : 'bg-red-600'"></span>
+                                        <span class="grid size-3.5 shrink-0 place-items-center rounded-sm border border-green-600">
+                                            <span class="size-1.5 rounded-full bg-green-600"></span>
                                         </span>
                                         <h3 class="truncate font-semibold" x-text="item.name"></h3>
                                     </div>
@@ -102,7 +102,7 @@
                     <div class="p-5 pb-8">
                         <h2 class="font-display text-2xl font-bold" x-text="item.name"></h2>
                         <div class="mt-2 flex flex-wrap gap-2">
-                            <span class="badge" :class="item.is_veg ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'" x-text="item.is_veg ? 'Veg' : 'Non-veg'"></span>
+                            <span class="badge bg-green-50 text-green-700">Pure Veg</span>
                             <span x-show="item.prep_time" class="badge bg-stone-100 text-stone-700">⏱ <span x-text="item.prep_time"></span></span>
                             <span x-show="item.spice_level" class="badge bg-saffron-50 text-saffron-600">🌶 <span x-text="item.spice_level"></span></span>
                         </div>

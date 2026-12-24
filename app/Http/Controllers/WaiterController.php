@@ -41,9 +41,13 @@ class WaiterController extends Controller
             return [
                 'code' => $t->code,
                 'name' => $t->name,
+                'seats' => $t->seats,
                 'occupied' => $bill['orders']->isNotEmpty(),
+                'subtotal' => $bill['subtotal'] ?? 0,
+                'tax' => $bill['tax'] ?? 0,
                 'total' => $bill['total'],
                 'payment_status' => $bill['payment_status'],
+                'orders' => $bill['orders']->map->toLiveArray()->values(),
             ];
         });
 

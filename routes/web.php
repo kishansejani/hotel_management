@@ -48,6 +48,10 @@ Route::post('razorpay/webhook', [PaymentController::class, 'webhook'])->name('ra
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email')->middleware('throttle:5,1');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
@@ -90,6 +94,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
     Route::post('menu/{menuItem}/toggle', [Admin\MenuItemController::class, 'toggle'])->name('menu.toggle');
 
     Route::resource('tables', Admin\TableController::class)->except(['create', 'edit']);
+    Route::post('tables/{table}/seats', [Admin\TableController::class, 'updateSeats'])->name('tables.seats');
     Route::get('tables/{table}/qr.svg', [Admin\TableController::class, 'qr'])->name('tables.qr');
     Route::get('qr-print', [Admin\TableController::class, 'printAll'])->name('tables.print');
 

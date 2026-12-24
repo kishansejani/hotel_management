@@ -51,7 +51,10 @@
             @endforelse
         </div>
         <div class="card p-5">
-            <h3 class="font-bold">📲 WhatsApp daily report</h3>
+            <h3 class="inline-flex items-center gap-2 font-bold">
+                <svg class="size-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                WhatsApp daily report
+            </h3>
             <pre class="mt-3 whitespace-pre-wrap rounded-xl bg-[#e7f8e0] p-3 font-sans text-sm text-stone-800">{{ $todayText }}</pre>
             <p class="mt-2 text-xs text-stone-500">Sent automatically every night at 11 PM (needs <code>php artisan schedule:work</code>).</p>
             <form method="POST" action="{{ route('admin.sales.send') }}" class="mt-3">@csrf

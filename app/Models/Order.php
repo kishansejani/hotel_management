@@ -22,11 +22,12 @@ class Order extends Model
         'online' => 'Online Payment',
         'cash' => 'Cash at Table',
         'counter' => 'Pay at Counter',
+        'split' => 'Cash + Online',
     ];
 
     protected $fillable = [
         'order_number', 'dining_table_id', 'status', 'subtotal', 'tax', 'total',
-        'payment_status', 'payment_method', 'payment_id', 'notes',
+        'payment_status', 'payment_method', 'cash_amount', 'online_amount', 'payment_id', 'notes',
         'preparing_at', 'ready_at', 'served_at', 'paid_at',
     ];
 
@@ -34,6 +35,8 @@ class Order extends Model
         'subtotal' => 'decimal:2',
         'tax' => 'decimal:2',
         'total' => 'decimal:2',
+        'cash_amount' => 'decimal:2',
+        'online_amount' => 'decimal:2',
         'preparing_at' => 'datetime',
         'ready_at' => 'datetime',
         'served_at' => 'datetime',

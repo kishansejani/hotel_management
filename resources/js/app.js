@@ -150,4 +150,74 @@ document.addEventListener('alpine:init', () => {
 });
 
 window.Alpine = Alpine;
+
+/**
+ * Reusable table sorting (ASC/DESC) + column visibility persisted in localStorage.
+ * Usage: x-data="smartTable('orders', [{key:'order',label:'Order'}, ...])"
+ */
+window.smartTable = (storageKey, columns = []) => ({
+    cols: columns,
+    hidden: [],
+    sortCol: null,
+    sortDir: 'asc',
+    colMenu: false,
+    init() {
+        try {
+            const saved = JSON.parse(localStorage.getItem('tbl_cols:' + storageKey));
+            if (Array.isArray(saved)) this.hidden = saved;
+        } catch {}
+    },
+    isVisible(key) {
+        return !this.hidden.includes(key);
+    },
+    toggleCol(key) {
+        if (this.hidden.includes(key)) {
+            this.hidden = this.hidden.filter((k) => k !== key);
+        } else {
+            const visibleCount = this.cols.filter((c) => !this.hidden.includes(c.key)).length;
+            if (visibleCount <= 1) return; // keep at least 1 column visible
+            this.hidden.push(key);
+        }
+        localStorage.setItem('tbl_cols:' + storageKey, JSON.stringify(this.hidden));
+    },
+    resetCols() {
+        this.hidden = [];
+        localStorage.removeItem('tbl_cols:' + storageKey);
+    },
+    sortBy(colKey, colIndex) {
+        if (this.sortCol === colKey) {
+            this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+            this.sortCol = colKey;
+            this.sortDir = 'asc';
+        }
+        const tbody = this.$refs.tbody;
+        if (!tbody) return;
+        const rows = Array.from(tbody.querySelectorAll('tr[data-row]'));
+        if (!rows.length) return;
+        const dir = this.sortDir === 'asc' ? 1 : -1;
+
+        const parseVal = (cell) => {
+            if (!cell) return '';
+            const raw = (cell.dataset.sort ?? cell.textContent ?? '').trim();
+            // Currency or plain number (e.g. "Rs 1,365.00", "#241", "42")
+            const cleaned = raw.replace(/^(Rs\.?|₹|#)\s*/i, '').replace(/,/g, '');
+            if (cleaned !== '' && !isNaN(cleaned) && isFinite(cleaned)) {
+                return parseFloat(cleaned);
+            }
+            return raw.toLowerCase();
+        };
+
+        rows.sort((a, b) => {
+            const va = parseVal(a.children[colIndex]);
+            const vb = parseVal(b.children[colIndex]);
+            if (typeof va === 'number' && typeof vb === 'number') {
+                return (va - vb) * dir;
+            }
+            return String(va).localeCompare(String(vb), undefined, { numeric: true }) * dir;
+        });
+        rows.forEach((r) => tbody.appendChild(r));
+    },
+});
+
 Alpine.start();

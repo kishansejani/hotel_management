@@ -29,10 +29,9 @@ class DashboardController extends Controller
             'growth' => SalesReport::growth($todaySales, $yesterdaySales),
             'daily' => $report->daily(7),
             'liveOrders' => Order::with('diningTable')->whereIn('status', ['received', 'preparing', 'ready'])->latest()->take(8)->get(),
-            'lowStock' => MenuItem::whereNotNull('stock')->orderBy('stock')->take(5)->get()->filter->isLowStock(),
             'unavailable' => MenuItem::where('is_available', false)->count(),
             'avgRating' => round((float) Review::avg('rating'), 1),
-            'topItems' => $report->topItems(now()->subDays(7), now()),
+            'topItems' => $report->topItems(now()->subDays(7), now(), 50),
         ]);
     }
 }

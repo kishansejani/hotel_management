@@ -17,23 +17,20 @@
         <div class="sm:col-span-2"><label class="label">Name</label><input name="name" value="{{ old('name', $item->name) }}" required class="input"></div>
         <div>
             <label class="label">Category</label>
-            <select name="category_id" required class="input">
-                @foreach ($categories as $c)
-                    <option value="{{ $c->id }}" @selected(old('category_id', $item->category_id) == $c->id)>{{ $c->name }}</option>
-                @endforeach
-            </select>
+            <x-select name="category_id"
+                      :options="$categories->pluck('name', 'id')->all()"
+                      :value="old('category_id', $item->category_id ?? $categories->first()?->id)"
+                      placeholder="" />
         </div>
         <div><label class="label">Price ({{ \App\Models\Setting::get('currency') }})</label><input name="price" type="number" step="0.01" min="0" value="{{ old('price', $item->price) }}" required class="input"></div>
         <div class="sm:col-span-2"><label class="label">Description</label><textarea name="description" rows="3" class="input">{{ old('description', $item->description) }}</textarea></div>
         <div><label class="label">Prep time</label><input name="prep_time" value="{{ old('prep_time', $item->prep_time) }}" placeholder="15–20 min" class="input"></div>
         <div>
             <label class="label">Spice level</label>
-            <select name="spice_level" class="input">
-                <option value="">—</option>
-                @foreach (\App\Models\MenuItem::SPICE_LEVELS as $s)
-                    <option @selected(old('spice_level', $item->spice_level) === $s)>{{ $s }}</option>
-                @endforeach
-            </select>
+            <x-select name="spice_level"
+                      :options="array_combine(\App\Models\MenuItem::SPICE_LEVELS, \App\Models\MenuItem::SPICE_LEVELS)"
+                      :value="old('spice_level', $item->spice_level)"
+                      placeholder="— None —" />
         </div>
         <div>
             <label class="label">Stock (portions)</label>
@@ -43,21 +40,52 @@
         <div><label class="label">Sort order</label><input name="sort_order" type="number" min="0" value="{{ old('sort_order', $item->sort_order ?? 0) }}" class="input"></div>
     </div>
 
-    <div class="rounded-xl bg-stone-50 p-4">
+    <div class="rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200/70"
+         x-data="{
+            preview: @js($item->image_url),
+            fileName: '',
+            remove: false,
+            pickFile(e) {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                this.fileName = f.name;
+                this.remove = false;
+                this.preview = URL.createObjectURL(f);
+            }
+         }">
         <label class="label">Photo</label>
-        <div class="flex flex-wrap items-center gap-4">
-            @if ($item->image_url)
-                <img src="{{ $item->image_url }}" class="size-20 rounded-xl object-cover">
-                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remove_image" value="1"> Remove photo</label>
-            @endif
-            <input type="file" name="image_file" accept="image/*" class="text-sm">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div class="relative grid size-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-stone-200">
+                <template x-if="preview && !remove">
+                    <img :src="preview" class="size-full object-cover" alt="Dish preview">
+                </template>
+                <template x-if="!preview || remove">
+                    <svg class="size-8 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </template>
+            </div>
+
+            <div class="flex-1 space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="btn-light btn-sm cursor-pointer">
+                        <svg class="size-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <span>Upload photo</span>
+                        <input type="file" name="image_file" accept="image/*" class="hidden" @change="pickFile($event)">
+                    </label>
+                    <template x-if="preview && !remove">
+                        <button type="button" @click="remove = true; fileName = ''; preview = null" class="btn-sm btn text-red-600 hover:bg-red-50">Remove photo</button>
+                    </template>
+                    <input type="hidden" name="remove_image" :value="remove ? '1' : '0'">
+                </div>
+                <p class="text-xs text-stone-500" x-text="fileName ? 'Selected: ' + fileName : 'JPG, PNG or WebP up to 3 MB.'"></p>
+                <input name="image_url" type="url" placeholder="…or paste an image URL" class="input bg-white">
+            </div>
         </div>
-        <input name="image_url" type="url" placeholder="…or paste an image URL" class="input mt-3">
     </div>
 
     <div class="flex flex-wrap gap-6">
-        <label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_veg" value="1" @checked(old('is_veg', $item->is_veg)) class="size-4"> Vegetarian</label>
-        <label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_available" value="1" @checked(old('is_available', $item->is_available)) class="size-4"> Available (ON)</label>
+        <label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_available" value="1" @checked(old('is_available', $item->is_available)) class="size-4 rounded text-brand-600"> Available (ON)</label>
     </div>
 
     <div class="flex justify-end gap-2 border-t border-stone-100 pt-5">

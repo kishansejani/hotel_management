@@ -43,28 +43,33 @@
         }
         .badge-paid {
             display: inline-block;
+            vertical-align: middle;
             background: #eef7f1;
             color: #185836;
             border: 1px solid #acd8bb;
             padding: 2px 8px;
             border-radius: 4px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: bold;
+            line-height: 1.2;
         }
         .badge-pending {
             display: inline-block;
+            vertical-align: middle;
             background: #fff7eb;
             color: #cc6f06;
             border: 1px solid #ffe9c7;
             padding: 2px 8px;
             border-radius: 4px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: bold;
+            line-height: 1.2;
         }
         .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
+            table-layout: fixed;
         }
         .items-table th {
             background: #f5f5f4;
@@ -72,17 +77,20 @@
             text-transform: uppercase;
             font-size: 10px;
             letter-spacing: 0.5px;
-            padding: 8px 10px;
+            padding: 9px 10px;
             text-align: left;
+            border-top: 1px solid #e7e5e4;
             border-bottom: 1px solid #d6d3d1;
         }
-        .items-table td {
-            padding: 9px 10px;
-            border-bottom: 1px dashed #e7e5e4;
-        }
-        .num {
+        .items-table th.num,
+        .items-table td.num {
             text-align: right;
             white-space: nowrap;
+        }
+        .items-table td {
+            padding: 10px;
+            border-bottom: 1px dashed #e7e5e4;
+            vertical-align: middle;
         }
         .totals {
             width: 260px;
@@ -148,10 +156,10 @@
     <table class="items-table">
         <thead>
             <tr>
-                <th>Item</th>
-                <th class="num">Qty</th>
-                <th class="num">Rate</th>
-                <th class="num">Amount</th>
+                <th style="width: 46%;">Item</th>
+                <th class="num" style="width: 12%;">Qty</th>
+                <th class="num" style="width: 21%;">Rate</th>
+                <th class="num" style="width: 21%;">Amount</th>
             </tr>
         </thead>
         <tbody>

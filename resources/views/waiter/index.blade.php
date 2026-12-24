@@ -202,7 +202,12 @@ function waiter() {
             await api(@js(url('waiter/orders')) + '/' + o.id + '/served', 'POST').catch(() => this.load());
         },
         async paid(code) {
-            if (!confirm('Mark the whole bill of this table as paid?')) return;
+            const ok = await swalConfirm({
+                title: 'Mark table as paid?',
+                text: 'This will settle the whole unpaid bill for this table.',
+                confirmText: 'Yes, mark paid',
+            });
+            if (!ok) return;
             try {
                 await api(@js(url('waiter/tables')) + '/' + code + '/paid', 'POST');
                 Alpine.store('toast').show('Payment recorded');

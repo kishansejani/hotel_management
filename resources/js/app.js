@@ -119,6 +119,34 @@ document.addEventListener('alpine:init', () => {
         },
     });
 
+    Alpine.store('confirm', {
+        open: false,
+        title: 'Are you sure?',
+        text: '',
+        confirmText: 'Confirm',
+        cancelText: 'Cancel',
+        danger: false,
+        _resolve: null,
+        ask({ title = 'Are you sure?', text = '', confirmText = 'Confirm', cancelText = 'Cancel', danger = false } = {}) {
+            this.title = title;
+            this.text = text;
+            this.confirmText = confirmText;
+            this.cancelText = cancelText;
+            this.danger = danger;
+            this.open = true;
+            return new Promise((resolve) => {
+                this._resolve = resolve;
+            });
+        },
+        answer(val) {
+            this.open = false;
+            if (this._resolve) {
+                this._resolve(val);
+                this._resolve = null;
+            }
+        },
+    });
+
     /** Cart persisted per table in localStorage. */
     Alpine.store('cart', {
         key: null,
@@ -150,6 +178,14 @@ document.addEventListener('alpine:init', () => {
 });
 
 window.Alpine = Alpine;
+
+window.swalConfirm = (opts) => Alpine.store('confirm').ask(opts);
+window.confirmForm = async (form, opts) => {
+    if (!form) return;
+    if (await window.swalConfirm(opts)) {
+        form.submit();
+    }
+};
 
 /**
  * Reusable table sorting (ASC/DESC) + column visibility persisted in localStorage.

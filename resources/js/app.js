@@ -160,8 +160,12 @@ document.addEventListener('alpine:init', () => {
         qty(id) { return this.lines.find((l) => l.id === id)?.qty || 0; },
         add(item, qty = 1) {
             const line = this.lines.find((l) => l.id === item.id);
-            if (line) line.qty += qty;
-            else this.lines.push({ id: item.id, name: item.name, price: item.price, qty, notes: '' });
+            if (line) {
+                line.qty += qty;
+                if (item.image) line.image = item.image;
+            } else {
+                this.lines.push({ id: item.id, name: item.name, price: item.price, image: item.image || null, qty, notes: '' });
+            }
             this.save();
         },
         dec(id) {

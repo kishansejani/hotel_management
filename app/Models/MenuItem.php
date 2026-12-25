@@ -34,8 +34,12 @@ class MenuItem extends Model
             return null;
         }
 
-        return Str::startsWith($this->image, ['http://', 'https://'])
-            ? $this->image
+        if (Str::startsWith($this->image, ['http://', 'https://', '/'])) {
+            return $this->image;
+        }
+
+        return Str::startsWith($this->image, 'images/')
+            ? asset($this->image)
             : Storage::disk('public')->url($this->image);
     }
 

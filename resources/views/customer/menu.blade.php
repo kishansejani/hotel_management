@@ -138,16 +138,22 @@
                 <template x-for="line in $store.cart.lines" :key="line.id">
                     <div class="py-3">
                         <div class="flex items-center gap-3">
+                            <div class="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-stone-100 text-stone-300 ring-1 ring-stone-200/70">
+                                <template x-if="line.image"><img :src="line.image" :alt="line.name" class="size-full object-cover"></template>
+                                <template x-if="!line.image">
+                                    <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>
+                                </template>
+                            </div>
                             <div class="min-w-0 flex-1">
-                                <div class="font-semibold" x-text="line.name"></div>
+                                <div class="truncate font-semibold" x-text="line.name"></div>
                                 <div class="text-xs text-stone-500" x-text="money(line.price) + ' each'"></div>
                             </div>
                             <div class="flex items-center rounded-lg bg-brand-600 text-white">
-                                <button @click="$store.cart.dec(line.id)" class="px-3 py-1 font-bold">−</button>
+                                <button @click="$store.cart.dec(line.id)" class="px-2.5 py-1 font-bold">−</button>
                                 <span class="min-w-5 text-center text-sm font-bold" x-text="line.qty"></span>
-                                <button @click="$store.cart.add(line)" class="px-3 py-1 font-bold">+</button>
+                                <button @click="$store.cart.add(line)" class="px-2.5 py-1 font-bold">+</button>
                             </div>
-                            <div class="w-20 text-right font-semibold" x-text="money(line.qty * line.price)"></div>
+                            <div class="w-16 text-right text-sm font-semibold" x-text="money(line.qty * line.price)"></div>
                         </div>
                         <input x-model="line.notes" @change="$store.cart.save()" maxlength="200" placeholder="Note (e.g. less spicy)" class="mt-2 w-full rounded-lg bg-stone-50 px-3 py-1.5 text-xs outline-none focus:ring-1 focus:ring-brand-400">
                     </div>
@@ -178,10 +184,11 @@ function menuPage() {
         taxRate: {{ (float) \App\Models\Setting::get('tax_percent') }} / 100,
         init() {
             Alpine.store('cart').load(@js($table->code));
-            // Drop cart lines whose item no longer exists / is unavailable.
-            const ok = new Set(this.menu.flatMap(c => c.items.filter(i => i.available).map(i => i.id)));
+            // Drop cart lines whose item no longer exists / is unavailable, and sync images.
+            const byId = new Map(this.menu.flatMap(c => c.items.filter(i => i.available).map(i => [i.id, i])));
             const cart = Alpine.store('cart');
-            cart.lines = cart.lines.filter(l => ok.has(l.id)); cart.save();
+            cart.lines = cart.lines.filter(l => byId.has(l.id)).map(l => ({ ...l, image: byId.get(l.id).image || l.image || null }));
+            cart.save();
             this.active = this.menu[0]?.id;
             const obs = new IntersectionObserver((entries) => {
                 entries.forEach(e => { if (e.isIntersecting) this.active = Number(e.target.id.replace('cat-', '')); });

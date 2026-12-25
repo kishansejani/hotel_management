@@ -116,7 +116,7 @@ class MenuItemController extends Controller
 
     private function deleteImage(?string $path): void
     {
-        if ($path && ! Str::startsWith($path, ['http://', 'https://'])) {
+        if ($path && ! Str::startsWith($path, ['http://', 'https://', 'images/'])) {
             Storage::disk('public')->delete($path);
         }
     }

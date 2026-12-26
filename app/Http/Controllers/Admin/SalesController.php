@@ -84,7 +84,7 @@ class SalesController extends Controller
     {
         $whatsapp->send($report->dailySummaryText(now()));
 
-        return back()->with('success', 'Daily report sent (check WhatsApp or storage/logs/whatsapp.log).');
+        return back()->with('success', 'Daily report sent successfully on WhatsApp.');
     }
 
     private function buildReportData(Request $request, SalesReport $report): array

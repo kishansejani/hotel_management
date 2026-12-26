@@ -42,6 +42,9 @@ class WhatsAppNotifier
         if (! $to) {
             return;
         }
+        if (strlen($to) === 10) {
+            $to = '91' . $to;
+        }
 
         // Option 1: CallMeBot (free, 2-minute setup, no Meta account needed)
         if ($callmebotKey = config('services.whatsapp.callmebot_key')) {

@@ -155,7 +155,7 @@
                 WhatsApp daily report
             </h3>
             <pre class="mt-3 whitespace-pre-wrap rounded-xl bg-[#e7f8e0] p-3 font-sans text-sm text-stone-800">{{ $todayText }}</pre>
-            <p class="mt-2 text-xs text-stone-500">Sent automatically every night at 11 PM (needs <code>php artisan schedule:work</code>).</p>
+            
             <form method="POST" action="{{ route('admin.sales.send') }}" class="mt-3">@csrf
                 <button class="btn-primary btn-sm w-full">Send now</button>
             </form>

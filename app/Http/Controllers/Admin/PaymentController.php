@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Services\RazorpayService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -14,19 +14,37 @@ class PaymentController extends Controller
     {
         NotificationController::markPaymentsSeen($request->user()); // clears the sidebar badge
 
-        $period = in_array($request->period, ['today', 'week', 'month', 'all'], true) ? $request->period : 'month';
+        $hasCustom = $request->filled('from') || $request->filled('to');
+        $period = $hasCustom ? 'custom' : (in_array($request->period, ['today', 'week', 'month', 'all'], true) ? $request->period : 'month');
         $method = in_array($request->method, ['online', 'cash', 'counter', 'split'], true) ? $request->method : '';
 
-        $from = match ($period) {
-            'today' => now()->startOfDay(),
-            'week' => now()->subDays(7)->startOfDay(),
-            'month' => now()->subDays(30)->startOfDay(),
-            default => null,
-        };
+        $from = null;
+        $to = null;
+
+        if ($hasCustom) {
+            $from = $request->filled('from')
+                ? Carbon::parse($request->from)->startOfDay()
+                : Carbon::parse($request->to)->startOfDay();
+            $to = $request->filled('to')
+                ? Carbon::parse($request->to)->endOfDay()
+                : $from->copy()->endOfDay();
+
+            if ($from->gt($to)) {
+                [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
+            }
+        } else {
+            $from = match ($period) {
+                'today' => now()->startOfDay(),
+                'week' => now()->subDays(7)->startOfDay(),
+                'month' => now()->subDays(30)->startOfDay(),
+                default => null,
+            };
+        }
 
         $paidOrdersQuery = Order::with(['diningTable'])
             ->where('payment_status', 'paid')
-            ->when($from, fn ($q) => $q->whereRaw('COALESCE(paid_at, created_at) >= ?', [$from]));
+            ->when($from && $to, fn ($q) => $q->whereRaw('COALESCE(paid_at, created_at) BETWEEN ? AND ?', [$from, $to]))
+            ->when($from && ! $to, fn ($q) => $q->whereRaw('COALESCE(paid_at, created_at) >= ?', [$from]));
 
         // Summary totals across the selected period (regardless of method filter)
         $allPaid = (clone $paidOrdersQuery)->get();
@@ -66,17 +84,29 @@ class PaymentController extends Controller
             ->take(30)
             ->get();
 
+        $pendingTotal = (float) Order::where('payment_status', '!=', 'paid')
+            ->where('status', '!=', 'cancelled')
+            ->sum('total');
+
+        $pendingCount = Order::where('payment_status', '!=', 'paid')
+            ->where('status', '!=', 'cancelled')
+            ->count();
+
         return view('admin.payments', [
             'orders' => $orders,
             'razorpayIds' => $razorpayIds,
             'unpaidOrders' => $unpaidOrders,
             'period' => $period,
+            'hasCustom' => $hasCustom,
+            'from' => $from,
+            'to' => $to,
             'method' => $method,
-            'enabled' => RazorpayService::enabled(),
-            'webhookUrl' => route('razorpay.webhook'),
             'cashTotal' => $cashTotal,
             'onlineTotal' => $onlineTotal,
             'grandTotal' => $cashTotal + $onlineTotal,
+            'paidCount' => $allPaid->count(),
+            'pendingTotal' => $pendingTotal,
+            'pendingCount' => $pendingCount,
         ]);
     }
 }

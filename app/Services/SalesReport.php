@@ -37,16 +37,23 @@ class SalesReport
     /** Daily totals for the last $days days, oldest first. */
     public function daily(int $days = 14): array
     {
-        $from = now()->subDays($days - 1)->startOfDay();
+        return $this->dailyBetween(now()->subDays($days - 1)->startOfDay(), now()->startOfDay());
+    }
+
+    /** Daily totals between $from and $to (inclusive), oldest first. */
+    public function dailyBetween(Carbon $from, Carbon $to): array
+    {
+        $start = $from->copy()->startOfDay();
+        $end = $to->copy()->endOfDay();
 
         $rows = $this->sales()
-            ->where('created_at', '>=', $from)
+            ->whereBetween('created_at', [$start, $end])
             ->get(['created_at', 'total'])
             ->groupBy(fn ($o) => $o->created_at->toDateString())
             ->map(fn ($g) => ['total' => (float) $g->sum('total'), 'orders' => $g->count()]);
 
         $out = [];
-        foreach (CarbonPeriod::create($from, now()->startOfDay()) as $day) {
+        foreach (CarbonPeriod::create($start, $to->copy()->startOfDay()) as $day) {
             $key = $day->toDateString();
             $out[] = [
                 'date' => $key,

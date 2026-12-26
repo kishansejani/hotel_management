@@ -17,28 +17,9 @@
     <button class="btn-primary">+ Add table</button>
 </form>
 
-@php
-    $qrBase = \Illuminate\Support\Str::before($tables->first()?->url ?? url('/'), '/t/');
-    $localOnly = \Illuminate\Support\Str::contains($qrBase, ['.test', 'localhost', '127.0.0.1']);
-@endphp
-<div class="mb-6 rounded-2xl p-4 text-sm ring-1 {{ $localOnly ? 'bg-amber-50 text-amber-900 ring-amber-200' : 'bg-brand-50 text-brand-900 ring-brand-100' }}">
-    <b>QR codes open:</b> <code>{{ $qrBase }}/t/…</code>
-    @if ($localOnly)
-        <div class="mt-1 flex items-start gap-2">
-            <svg class="mt-0.5 size-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-            <span>This address only works on this computer. A phone that scans it shows "copy text".
-            To use phones, run <code class="font-semibold">php artisan share</code> in the terminal (temporary public link), or set your live domain in
-            <a href="{{ route('admin.settings') }}" class="font-semibold underline">Settings → QR code address</a>.</span>
-        </div>
-    @else
-        <div class="mt-1">Phones can scan these codes. If the link stops working, run <code class="font-semibold">php artisan share</code> again and re-scan, or update
-            <a href="{{ route('admin.settings') }}" class="font-semibold underline">Settings → QR code address</a>.</div>
-    @endif
-</div>
-
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
     @foreach ($tables as $t)
-        <div class="card p-5 {{ $t->is_active ? '' : 'opacity-60' }}"
+        <div class="card p-5"
              x-data="{
                 edit: false,
                 seats: {{ $t->seats }},
@@ -60,11 +41,10 @@
                 }
              }">
             <div class="flex items-start justify-between">
-                <div>
-                    <div class="text-lg font-bold text-stone-900">{{ $t->name }}</div>
-                    <div class="text-xs text-stone-500">/t/{{ $t->code }}</div>
-                </div>
-                @if ($t->open_orders_count)
+                <div class="text-lg font-bold text-stone-900">{{ $t->name }}</div>
+                @if (! $t->is_active)
+                    <span class="badge bg-red-50 text-red-600">Inactive</span>
+                @elseif ($t->open_orders_count)
                     <span class="badge bg-saffron-50 text-saffron-600">Occupied</span>
                 @else
                     <span class="badge bg-stone-100 text-stone-500">Free</span>

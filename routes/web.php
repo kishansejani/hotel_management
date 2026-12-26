@@ -21,6 +21,7 @@ Route::prefix('t/{table}')->name('customer.')->controller(CustomerController::cl
     Route::get('/', 'scan')->name('scan');          // QR code lands here → straight to the menu
     Route::get('/home', 'welcome')->name('welcome'); // services: waiter, WiFi, bill, reviews
     Route::get('/menu', 'menu')->name('menu');
+    Route::post('/guest', 'saveGuest')->name('guest')->middleware('throttle:30,1');
     Route::post('/order', 'placeOrder')->name('order.store')->middleware('throttle:20,1');
     Route::get('/orders', 'orders')->name('orders');
     Route::get('/orders/live', 'ordersLive')->name('orders.live');
@@ -107,9 +108,13 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
     Route::resource('staff', Admin\StaffController::class)->parameters(['staff' => 'user'])->except(['show', 'create', 'edit']);
 
     Route::get('sales', [Admin\SalesController::class, 'index'])->name('sales');
+    Route::get('sales/export/pdf', [Admin\SalesController::class, 'exportPdf'])->name('sales.pdf');
+    Route::get('sales/export/excel', [Admin\SalesController::class, 'exportExcel'])->name('sales.excel');
     Route::post('sales/send-report', [Admin\SalesController::class, 'sendReport'])->name('sales.send');
 
     Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments');
+
+    Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers');
 
     Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews');
 

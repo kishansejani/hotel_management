@@ -16,11 +16,11 @@ class OrderService
     /**
      * @param  array<int, array{id:int, qty:int, notes?:string|null}>  $lines
      */
-    public function place(DiningTable $table, array $lines, ?string $notes = null): Order
+    public function place(DiningTable $table, array $lines, ?string $notes = null, ?string $customerName = null, ?string $customerPhone = null): Order
     {
         $lowStock = []; // items that just crossed the low-stock threshold
 
-        $order = DB::transaction(function () use ($table, $lines, $notes, &$lowStock) {
+        $order = DB::transaction(function () use ($table, $lines, $notes, $customerName, $customerPhone, &$lowStock) {
             $ids = collect($lines)->pluck('id')->unique();
             $items = MenuItem::whereIn('id', $ids)->lockForUpdate()->get()->keyBy('id');
 
@@ -70,6 +70,8 @@ class OrderService
             $order = Order::create([
                 'order_number' => Order::nextNumber(),
                 'dining_table_id' => $table->id,
+                'customer_name' => $customerName,
+                'customer_phone' => $customerPhone,
                 'status' => 'received',
                 'subtotal' => $subtotal,
                 'tax' => $tax,

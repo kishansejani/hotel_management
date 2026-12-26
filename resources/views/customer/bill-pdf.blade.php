@@ -129,6 +129,9 @@
         <tr>
             <td>
                 <strong>Table:</strong> {{ $table->name }}<br>
+                @if (!empty($customerName))
+                    <strong>Customer:</strong> {{ $customerName }}@if (!empty($customerPhone)) ({{ $customerPhone }})@endif<br>
+                @endif
                 <strong>Orders:</strong> {{ $bill['orders']->pluck('order_number')->map(fn($n) => '#'.$n)->implode(', ') }}
             </td>
             <td class="meta-right">

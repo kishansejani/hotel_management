@@ -14,9 +14,8 @@
             <p class="mt-1 text-sm font-medium text-stone-500">Order #{{ $order->order_number }} · {{ $table->name }}</p>
 
             <div class="mt-3.5 flex items-center justify-center gap-2">
-                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1"
-                      :class="paid ? 'bg-brand-50 text-brand-700 ring-brand-200' : 'bg-saffron-50 text-saffron-700 ring-saffron-200'">
-                    <span class="size-1.5 rounded-full" :class="paid ? 'bg-brand-600' : 'bg-saffron-500'"></span>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 ring-1 ring-brand-200">
+                    <span class="size-1.5 rounded-full bg-brand-600"></span>
                     <span x-text="paid ? 'Paid' : 'Added to {{ $table->name }} tab'"></span>
                 </span>
             </div>
@@ -40,7 +39,7 @@
                         <div class="relative grid size-10 shrink-0 place-items-center rounded-xl transition-all"
                              :class="i < index
                                 ? 'bg-brand-600 text-white shadow-xs'
-                                : (i === index ? 'bg-saffron-500 text-white shadow-sm ring-4 ring-saffron-100' : 'bg-stone-100 text-stone-400')">
+                                : (i === index ? 'bg-brand-600 text-white shadow-sm ring-4 ring-brand-100' : 'bg-stone-100 text-stone-400')">
                             {{-- Completed check --}}
                             <svg x-show="i < index" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -62,7 +61,7 @@
 
                         <div class="pt-0.5">
                             <div class="text-sm font-bold" :class="i <= index ? 'text-stone-900' : 'text-stone-400'" x-text="step.label"></div>
-                            <div x-show="i === index" class="mt-0.5 text-xs font-medium text-saffron-600" x-text="step.hint"></div>
+                            <div x-show="i === index" class="mt-0.5 text-xs font-medium text-brand-700" x-text="step.hint"></div>
                         </div>
                     </li>
                 </template>
@@ -97,7 +96,7 @@
     {{-- Actions --}}
     <div class="mt-4 grid grid-cols-2 gap-3">
         <a href="{{ route('customer.menu', $table) }}" class="btn-light py-3.5 text-center">+ Order more</a>
-        <a href="{{ route('customer.bill', $table) }}" class="btn-accent py-3.5 text-center">Checkout &amp; Pay</a>
+        <a href="{{ route('customer.bill', $table) }}" class="btn-primary py-3.5 text-center">Checkout &amp; Pay</a>
     </div>
     <p x-show="!paid" class="mt-2.5 text-center text-xs text-stone-500">Keep ordering anytime — pay once at Checkout when you finish.</p>
 </div>

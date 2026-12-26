@@ -18,8 +18,9 @@
                 <p class="mt-1 text-sm text-stone-500">
                     Paid {{ \App\Models\Setting::money($lastPayment->amount) }} · {{ $lastPayment->paid_at?->format('h:i A') }}
                 </p>
-                <a href="{{ route('customer.bill.pdf', [$table, 'payment' => $lastPayment->id]) }}" class="btn-accent mt-5 flex w-full items-center justify-center gap-2 py-3.5 text-base">
-                    📄 Download Bill (PDF)
+                <a :href="pdfUrl(@js(route('customer.bill.pdf', [$table, 'payment' => $lastPayment->id])))" class="btn-primary mt-5 flex w-full items-center justify-center gap-2 py-3.5 text-base">
+                    <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Download Bill (PDF)
                 </a>
                 <a href="{{ route('customer.menu', $table) }}" class="btn-light mt-3 w-full">Order again</a>
             </div>
@@ -49,8 +50,9 @@
                 <div class="flex justify-between"><span class="text-stone-500">Tax {{ rtrim(rtrim(number_format($bill['tax_percent'], 2), '0'), '.') }}%</span><span>{{ \App\Models\Setting::money($bill['tax']) }}</span></div>
                 <div class="flex justify-between pt-2 text-lg font-bold"><span>Total</span><span>{{ \App\Models\Setting::money($bill['total']) }}</span></div>
             </div>
-            <a href="{{ route('customer.bill.pdf', $table) }}" class="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-stone-100 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-200">
-                📄 Download Bill PDF
+            <a :href="pdfUrl(@js(route('customer.bill.pdf', $table)))" class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-50 py-2.5 text-xs font-bold text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-100">
+                <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Download Bill PDF
             </a>
         </div>
 
@@ -80,7 +82,7 @@
                     </label>
                 @endforeach
             </div>
-            <button class="btn-accent mt-5 w-full py-4 text-base" :disabled="paying">
+            <button class="btn-primary mt-5 w-full py-4 text-base" :disabled="paying">
                 <span x-text="method === 'online' ? (paying ? 'Opening payment…' : 'Pay Online · {{ \App\Models\Setting::money($bill['total']) }}') : 'Request Bill'"></span>
             </button>
         </form>
@@ -96,6 +98,16 @@ function billPage(online) {
     return {
         method: online ? 'online' : 'cash',
         paying: false,
+        pdfUrl(base) {
+            try {
+                const g = JSON.parse(localStorage.getItem('guest:' + @js($table->code)));
+                if (g && g.name) {
+                    const sep = base.includes('?') ? '&' : '?';
+                    return base + sep + 'name=' + encodeURIComponent(g.name) + (g.phone ? '&phone=' + encodeURIComponent(g.phone) : '');
+                }
+            } catch {}
+            return base;
+        },
         async payOnline() {
             this.paying = true;
             try {

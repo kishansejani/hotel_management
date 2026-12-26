@@ -4,6 +4,7 @@
 <div x-data="smartTable('orders', [
     { key: 'order', label: 'Order' },
     { key: 'table', label: 'Table' },
+    { key: 'customer', label: 'Customer' },
     { key: 'items', label: 'Items' },
     { key: 'status', label: 'Status' },
     { key: 'payment', label: 'Payment' },
@@ -56,11 +57,12 @@
                 <tr>
                     <x-th-sort col="order" :index="0" label="Order" />
                     <x-th-sort col="table" :index="1" label="Table" />
-                    <x-th-sort col="items" :index="2" label="Items" />
-                    <x-th-sort col="status" :index="3" label="Status" />
-                    <x-th-sort col="payment" :index="4" label="Payment" />
-                    <x-th-sort col="total" :index="5" label="Total" />
-                    <x-th-sort col="time" :index="6" label="Time" />
+                    <x-th-sort col="customer" :index="2" label="Customer" />
+                    <x-th-sort col="items" :index="3" label="Items" />
+                    <x-th-sort col="status" :index="4" label="Status" />
+                    <x-th-sort col="payment" :index="5" label="Payment" />
+                    <x-th-sort col="total" :index="6" label="Total" />
+                    <x-th-sort col="time" :index="7" label="Time" />
                     <th class="w-16 text-right">Action</th>
                 </tr>
             </thead>
@@ -71,6 +73,14 @@
                         <a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700 hover:underline">#{{ $o->order_number }}</a>
                     </td>
                     <td x-show="isVisible('table')">{{ $o->diningTable->name }}</td>
+                    <td x-show="isVisible('customer')" data-sort="{{ $o->customer_name ?? '' }}">
+                        @if ($o->customer_name)
+                            <div class="font-medium text-stone-800">{{ $o->customer_name }}</div>
+                            @if ($o->customer_phone)<div class="text-[11px] text-stone-400">{{ $o->customer_phone }}</div>@endif
+                        @else
+                            <span class="text-stone-400">–</span>
+                        @endif
+                    </td>
                     <td x-show="isVisible('items')" class="max-w-[260px] truncate text-stone-600">{{ $o->items->map(fn($i) => $i->quantity.'× '.$i->name)->implode(', ') }}</td>
                     <td x-show="isVisible('status')" data-sort="{{ $o->status }}">
                         <form method="POST" action="{{ route('admin.orders.status', $o) }}">

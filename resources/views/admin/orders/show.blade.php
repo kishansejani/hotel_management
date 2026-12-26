@@ -15,7 +15,13 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
                 <div class="text-2xl font-bold">#{{ $order->order_number }} · {{ $order->diningTable->name }}</div>
-                <div class="text-sm text-stone-500">{{ $order->created_at->format('d M Y, h:i A') }}</div>
+                <div class="text-sm text-stone-500">
+                    {{ $order->created_at->format('d M Y, h:i A') }}
+                    @if ($order->customer_name)
+                        · <span class="font-semibold text-stone-700">{{ $order->customer_name }}</span>
+                        @if ($order->customer_phone) ({{ $order->customer_phone }}) @endif
+                    @endif
+                </div>
             </div>
             <div class="flex gap-2"><x-status :status="$order->status" /><x-status :status="$order->payment_status" /></div>
         </div>

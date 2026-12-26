@@ -60,7 +60,7 @@
             </div>
             <div class="mt-3 grid grid-cols-2 gap-2.5">
                 <a href="{{ route('customer.menu', $table) }}" class="btn-light py-3 text-center">+ Order more</a>
-                <a href="{{ route('customer.bill', $table) }}" class="btn-accent py-3 text-center">Checkout & Pay</a>
+                <a href="{{ route('customer.bill', $table) }}" class="btn-primary py-3 text-center">Checkout & Pay</a>
             </div>
         </div>
     </div>

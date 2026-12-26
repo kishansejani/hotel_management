@@ -26,7 +26,7 @@ class Order extends Model
     ];
 
     protected $fillable = [
-        'order_number', 'dining_table_id', 'status', 'subtotal', 'tax', 'total',
+        'order_number', 'dining_table_id', 'customer_name', 'customer_phone', 'status', 'subtotal', 'tax', 'total',
         'payment_status', 'payment_method', 'cash_amount', 'online_amount', 'payment_id', 'notes',
         'preparing_at', 'ready_at', 'served_at', 'paid_at',
     ];

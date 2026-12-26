@@ -4,15 +4,15 @@
 <div x-data="menuPage()" x-init="init()">
     {{-- Running table tab banner --}}
     @if ($openOrdersCount > 0)
-        <div class="px-4 pb-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-xs ring-1 ring-brand-200">
-                <div class="flex items-center gap-2 min-w-0">
+        <div class="px-4 pt-1 pb-2.5">
+            <div class="flex items-center justify-between gap-2 rounded-2xl bg-brand-50 px-3.5 py-2.5 text-xs ring-1 ring-brand-200">
+                <div class="flex min-w-0 items-center gap-2">
                     <span class="relative flex size-2 shrink-0"><span class="absolute inline-flex size-full animate-ping rounded-full bg-brand-500 opacity-75"></span><span class="relative inline-flex size-2 rounded-full bg-brand-600"></span></span>
                     <span class="truncate font-semibold text-brand-900">
                         Table Tab: {{ $openOrdersCount }} {{ Str::plural('order', $openOrdersCount) }} · {{ \App\Models\Setting::money($openBillTotal) }}
                     </span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex shrink-0 items-center gap-1.5">
                     <a href="{{ route('customer.orders', $table) }}" class="rounded-lg bg-white px-2.5 py-1 font-bold text-brand-700 ring-1 ring-brand-200">Track</a>
                     <a href="{{ route('customer.bill', $table) }}" class="rounded-lg bg-brand-600 px-2.5 py-1 font-bold text-white">Checkout</a>
                 </div>
@@ -21,7 +21,7 @@
     @endif
 
     {{-- Category tabs --}}
-    <div class="sticky top-[56px] z-20 bg-cream/95 backdrop-blur">
+    <div class="sticky top-[60px] z-20 bg-cream/95 backdrop-blur">
         <div class="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-3 pt-1">
             <template x-for="cat in menu" :key="cat.id">
                 <button @click="jump(cat.id)"
@@ -166,10 +166,37 @@
                 <div class="flex justify-between pt-1 text-base font-bold"><span>Order Total</span><span x-text="money($store.cart.subtotal * (1 + taxRate))"></span></div>
             </div>
             <p class="mt-2 text-center text-xs text-stone-500">Orders add to your {{ $table->name }} tab · Pay once at Checkout</p>
-            <button @click="placeOrder" :disabled="placing || !$store.cart.count" class="btn-accent mt-3 w-full py-4 text-base">
+            <button @click="placeOrder" :disabled="placing || !$store.cart.count" class="btn-primary mt-3 w-full py-4 text-base">
                 <span x-text="placing ? 'Sending to kitchen…' : @js('Place Order · '.$table->name)"></span>
             </button>
         </div>
+    </div>
+
+    {{-- Mandatory Guest Name & Mobile Modal --}}
+    <div x-show="guestModal" x-cloak class="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+        <form @submit.prevent="saveGuest()" class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-stone-200">
+            <div class="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                <svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+            </div>
+            <h2 class="text-center font-display text-xl font-bold text-stone-900">Welcome to {{ \App\Models\Setting::get('restaurant_name') }}</h2>
+            <p class="mt-1 text-center text-xs text-stone-500">{{ $table->name }} · Enter your details to view the menu</p>
+
+            <div class="mt-5 space-y-3">
+                <div>
+                    <label class="label">Your Name <span class="text-red-500">*</span></label>
+                    <input type="text" x-model.trim="guestName" required maxlength="80" placeholder="Enter your name" class="input">
+                </div>
+                <div>
+                    <label class="label">Mobile Number <span class="text-red-500">*</span></label>
+                    <input type="tel" x-model.trim="guestPhone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="input">
+                </div>
+                <p x-show="guestErr" x-cloak class="text-xs font-medium text-red-600" x-text="guestErr"></p>
+            </div>
+
+            <button type="submit" class="btn-primary mt-5 w-full py-3.5 text-base">Continue to Menu</button>
+        </form>
     </div>
 </div>
 @endsection
@@ -181,8 +208,38 @@ function menuPage() {
         menu: @js($menu),
         active: null, search: '', item: null, itemCat: '', qty: 1,
         cartOpen: false, notes: '', placing: false,
+        guestModal: false, guestName: '', guestPhone: '', guestErr: '',
         taxRate: {{ (float) \App\Models\Setting::get('tax_percent') }} / 100,
+        async saveGuest() {
+            if (!this.guestName) { this.guestErr = 'Please enter your name.'; return; }
+            if (!/^[0-9]{10}$/.test(this.guestPhone)) { this.guestErr = 'Please enter a valid 10-digit mobile number.'; return; }
+            this.guestErr = '';
+            try {
+                await api(@js(route('customer.guest', $table)), 'POST', { name: this.guestName, phone: this.guestPhone });
+            } catch {}
+            localStorage.setItem('guest:' + @js($table->code), JSON.stringify({ name: this.guestName, phone: this.guestPhone }));
+            this.guestModal = false;
+        },
         init() {
+            const serverGuest = @js($sessionGuest ?? null);
+            try {
+                const localGuest = JSON.parse(localStorage.getItem('guest:' + @js($table->code)));
+                const g = (localGuest && localGuest.name && localGuest.phone) ? localGuest : serverGuest;
+                if (!g || !g.name || !g.phone) {
+                    this.guestModal = true;
+                } else {
+                    this.guestName = g.name;
+                    this.guestPhone = g.phone;
+                    localStorage.setItem('guest:' + @js($table->code), JSON.stringify({ name: g.name, phone: g.phone }));
+                }
+            } catch {
+                if (serverGuest && serverGuest.name && serverGuest.phone) {
+                    this.guestName = serverGuest.name;
+                    this.guestPhone = serverGuest.phone;
+                } else {
+                    this.guestModal = true;
+                }
+            }
             Alpine.store('cart').load(@js($table->code));
             // Drop cart lines whose item no longer exists / is unavailable, and sync images.
             const byId = new Map(this.menu.flatMap(c => c.items.filter(i => i.available).map(i => [i.id, i])));
@@ -220,6 +277,8 @@ function menuPage() {
                 const r = await api(@js(route('customer.order.store', $table)), 'POST', {
                     items: cart.lines.map(l => ({ id: l.id, qty: l.qty, notes: l.notes || null })),
                     notes: this.notes || null,
+                    customer_name: this.guestName || null,
+                    customer_phone: this.guestPhone || null,
                 });
                 cart.clear();
                 this.cartOpen = false;

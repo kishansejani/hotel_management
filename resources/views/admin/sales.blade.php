@@ -1,28 +1,125 @@
 @extends('layouts.admin', ['title' => 'Sales'])
 
-@section('actions')
-    @foreach ([7, 14, 30, 90] as $d)
-        <a href="{{ route('admin.sales', ['days' => $d]) }}" class="btn-sm btn {{ $days === $d ? 'bg-brand-600 text-white' : 'bg-white ring-1 ring-stone-200' }}">{{ $d }}d</a>
-    @endforeach
-@endsection
-
 @section('content')
 @php $m = fn ($v) => \App\Models\Setting::money($v); @endphp
-<div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
-    <div class="card p-5">
-        <div class="text-sm text-stone-500">Sales · last {{ $days }} days</div>
-        <div class="mt-1 text-2xl font-bold">{{ $m($total) }}</div>
-        @if (! is_null($growth))
-            <div class="mt-1 text-sm font-semibold {{ $growth >= 0 ? 'text-green-600' : 'text-red-600' }}">{{ $growth >= 0 ? '▲' : '▼' }} {{ abs($growth) }}% growth</div>
-        @endif
+
+{{-- Filters: Quick Range Dropdown + Single/From-To Date + Export --}}
+<div class="card mb-6 p-4">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-wrap items-end gap-3">
+            <form method="GET" action="{{ route('admin.sales') }}" class="flex flex-wrap items-end gap-3">
+                <div>
+                    <label class="label">Quick Range</label>
+                    <x-select name="days"
+                              :options="[
+                                  '7' => 'Last Week (7 days)',
+                                  '14' => 'Last 14 days',
+                                  '30' => 'Last Month (30 days)',
+                                  '90' => 'Last 3 Months (90 days)',
+                              ]"
+                              :value="$hasCustom ? '' : (string) $days"
+                              placeholder="Custom Date Range"
+                              :auto-submit="true"
+                              class="w-52" />
+                </div>
+            </form>
+
+            <form method="GET" action="{{ route('admin.sales') }}" class="flex flex-wrap items-end gap-2">
+                <div>
+                    <label class="label">From Date (or Single Date)</label>
+                    <input type="date" name="from" value="{{ $hasCustom ? $from->toDateString() : '' }}" class="input w-44">
+                </div>
+                <div>
+                    <label class="label">To Date</label>
+                    <input type="date" name="to" value="{{ $hasCustom ? $to->toDateString() : '' }}" class="input w-44">
+                </div>
+                <button type="submit" class="btn-primary">Apply Filter</button>
+                @if ($hasCustom)
+                    <a href="{{ route('admin.sales') }}" class="btn-light">Reset</a>
+                @endif
+            </form>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.sales.pdf', request()->query()) }}"
+               class="btn-light btn-sm inline-flex items-center gap-1.5 py-2.5">
+                <svg class="size-4 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Export PDF
+            </a>
+            <a href="{{ route('admin.sales.excel', request()->query()) }}"
+               class="btn-primary btn-sm inline-flex items-center gap-1.5 py-2.5">
+                <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export Excel
+            </a>
+        </div>
     </div>
-    <div class="card p-5"><div class="text-sm text-stone-500">Previous {{ $days }} days</div><div class="mt-1 text-2xl font-bold">{{ $m($previous) }}</div></div>
-    <div class="card p-5"><div class="text-sm text-stone-500">Orders</div><div class="mt-1 text-2xl font-bold">{{ $orders }}</div></div>
-    <div class="card p-5"><div class="text-sm text-stone-500">Average order</div><div class="mt-1 text-2xl font-bold">{{ $m($avgOrder) }}</div></div>
+</div>
+
+<div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-brand-600"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Sales · {{ $periodLabel }}</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $m($total) }}</div>
+                @if (! is_null($growth))
+                    <div class="mt-1 text-xs font-semibold {{ $growth >= 0 ? 'text-green-600' : 'text-red-600' }}">{{ $growth >= 0 ? '▲' : '▼' }} {{ abs($growth) }}% vs prev {{ $daysCount }}d</div>
+                @endif
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+        </div>
+    </div>
+
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-stone-400"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Previous {{ $daysCount }} days</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $m($previous) }}</div>
+                <div class="mt-1 text-xs font-medium text-stone-400">Comparison period</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-stone-100 text-stone-600 ring-1 ring-stone-200">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+        </div>
+    </div>
+
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-saffron-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Orders</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $orders }}</div>
+                <div class="mt-1 text-xs font-medium text-stone-400">Completed &amp; active</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-saffron-50 text-saffron-600 ring-1 ring-saffron-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </span>
+        </div>
+    </div>
+
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-sky-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Average order</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $m($avgOrder) }}</div>
+                <div class="mt-1 text-xs font-medium text-sky-700">Per order value</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </span>
+        </div>
+    </div>
 </div>
 
 <div class="card mt-6 p-6">
-    <h3 class="font-bold">Daily sales</h3>
+    <div class="flex items-center justify-between">
+        <h3 class="font-bold">Daily sales</h3>
+        <span class="text-xs font-medium text-stone-400">{{ $periodLabel }}</span>
+    </div>
     <div class="mt-4 h-72"><canvas id="daily"></canvas></div>
 </div>
 
@@ -32,9 +129,11 @@
         <table class="table-basic mt-3">
             <thead><tr><th>#</th><th>Item</th><th>Qty sold</th><th class="text-right">Revenue</th></tr></thead>
             <tbody>
-            @foreach ($topItems as $i => $t)
+            @forelse ($topItems as $i => $t)
                 <tr><td class="text-stone-400">{{ $i + 1 }}</td><td class="font-medium">{{ $t->name }}</td><td>{{ $t->qty }}</td><td class="text-right">{{ $m($t->revenue) }}</td></tr>
-            @endforeach
+            @empty
+                <tr><td colspan="4" class="py-8 text-center text-stone-500">No items sold in this period.</td></tr>
+            @endforelse
             </tbody>
         </table>
     </div>

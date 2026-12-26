@@ -13,19 +13,20 @@
 {{-- Stats --}}
 <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
     @foreach ([
-        ['Orders today', $stats['orders_today'], 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', route('admin.orders.index', ['date' => today()->toDateString()])],
-        ['Tables', $stats['tables'], 'M4 6h16M4 10h16M8 10v8M16 10v8M6 18h4M14 18h4', route('admin.tables.index')],
-        ['Staff', $stats['staff'], 'M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 015-3.9m10-6.1a3 3 0 11-6 0 3 3 0 016 0zM9 8a3 3 0 11-6 0 3 3 0 016 0z', route('admin.staff.index')],
-        ['Menu items', $stats['menu_items'], 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7', route('admin.menu.index')],
-    ] as [$label, $value, $iconPath, $href])
-        <a href="{{ $href }}" class="card flex items-center gap-4 p-5 transition hover:ring-brand-300">
-            <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+        ['Orders today', $stats['orders_today'], 'bg-brand-600', 'bg-brand-50 text-brand-600 ring-brand-100', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', route('admin.orders.index', ['date' => today()->toDateString()])],
+        ['Tables', $stats['tables'], 'bg-saffron-500', 'bg-saffron-50 text-saffron-600 ring-saffron-100', 'M4 6h16M4 10h16M8 10v8M16 10v8M6 18h4M14 18h4', route('admin.tables.index')],
+        ['Staff', $stats['staff'], 'bg-sky-500', 'bg-sky-50 text-sky-600 ring-sky-100', 'M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 015-3.9m10-6.1a3 3 0 11-6 0 3 3 0 016 0zM9 8a3 3 0 11-6 0 3 3 0 016 0z', route('admin.staff.index')],
+        ['Menu items', $stats['menu_items'], 'bg-emerald-500', 'bg-emerald-50 text-emerald-600 ring-emerald-100', 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7', route('admin.menu.index')],
+    ] as [$label, $value, $barClass, $iconClass, $iconPath, $href])
+        <a href="{{ $href }}" class="card relative flex items-center justify-between gap-4 overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-brand-200">
+            <div class="absolute inset-x-0 top-0 h-1 {{ $barClass }}"></div>
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">{{ $label }}</div>
+                <div class="mt-1.5 text-2xl font-extrabold text-stone-900">{{ $value }}</div>
+            </div>
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl ring-1 {{ $iconClass }}">
                 <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $iconPath }}"/></svg>
             </span>
-            <div>
-                <div class="text-2xl font-bold text-stone-900">{{ $value }}</div>
-                <div class="text-sm text-stone-500">{{ $label }}</div>
-            </div>
         </a>
     @endforeach
 </div>

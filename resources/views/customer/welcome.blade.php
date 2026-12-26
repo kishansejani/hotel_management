@@ -1,12 +1,24 @@
 @extends('layouts.customer', ['title' => 'Welcome'])
 
 @section('content')
-<div x-data="welcome()" class="px-4">
+<div x-data="{
+        ...welcome(),
+        guestName: @js($guestName ?? ''),
+        init() {
+            if (!this.guestName) {
+                try {
+                    const g = JSON.parse(localStorage.getItem('guest:' + @js($table->code)));
+                    if (g && g.name) this.guestName = g.name;
+                } catch {}
+            }
+        }
+     }" class="px-4">
     <section class="relative overflow-hidden rounded-3xl bg-brand-700 px-6 pb-8 pt-7 text-white">
-        <div class="absolute -right-10 -top-10 size-40 rounded-full bg-saffron-500/30"></div>
+        <div class="absolute -right-10 -top-10 size-40 rounded-full bg-brand-500/30"></div>
         <div class="absolute -bottom-16 -left-8 size-44 rounded-full bg-brand-500/40"></div>
         <div class="relative">
-            <p class="text-sm font-medium text-brand-100">Welcome to {{ \App\Models\Setting::get('restaurant_name') }} 👋</p>
+            <p class="text-sm font-medium text-brand-100"
+               x-text="guestName ? ('Welcome, ' + guestName + ' 👋') : @js('Welcome to ' . \App\Models\Setting::get('restaurant_name') . ' 👋')"></p>
             <h1 class="mt-1 font-display text-3xl font-bold leading-tight">{{ \App\Models\Setting::get('restaurant_tagline') }}</h1>
             <div class="mt-5 inline-flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-2.5 ring-1 ring-white/20">
                 <span class="text-xs uppercase tracking-wider text-brand-100">You are at</span>
@@ -16,10 +28,10 @@
     </section>
 
     <a href="{{ route('customer.menu', $table) }}"
-       class="mt-4 flex items-center justify-between rounded-2xl bg-saffron-500 px-5 py-5 text-white shadow-lg shadow-saffron-500/30 active:scale-[.99]">
+       class="mt-4 flex items-center justify-between rounded-2xl bg-brand-600 px-5 py-5 text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 active:scale-[.99]">
         <div>
             <div class="text-lg font-bold">View Menu</div>
-            <div class="text-sm text-saffron-100">Browse dishes & order in a few taps</div>
+            <div class="text-sm text-brand-100">Browse dishes &amp; order in a few taps</div>
         </div>
         <span class="grid size-11 place-items-center rounded-full bg-white/20">
             <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>

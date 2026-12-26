@@ -13,6 +13,7 @@
         ['admin.menu.index', 'Menu & Prices', 'M4 6h16M4 12h16M4 18h10', 'admin.menu.*'],
         ['admin.categories.index', 'Categories', 'M7 7h.01M7 3h5l8.5 8.5a2 2 0 010 2.8l-5.2 5.2a2 2 0 01-2.8 0L4 11V6a3 3 0 013-3z', 'admin.categories.*'],
         ['admin.tables.index', 'Tables & QR', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z', 'admin.tables.*'],
+        ['admin.customers', 'Customers', 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z', 'admin.customers'],
         ['admin.staff.index', 'Staff', 'M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 015-3.9m10-6.1a3 3 0 11-6 0 3 3 0 016 0zM9 8a3 3 0 11-6 0 3 3 0 016 0z', 'admin.staff.*'],
         ['admin.sales', 'Sales', 'M3 3v18h18M7 15l4-4 3 3 5-6', 'admin.sales'],
         ['admin.payments', 'Payments', 'M3 7h18v10H3zM3 10h18M7 14h3', 'admin.payments'],

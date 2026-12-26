@@ -40,8 +40,12 @@ class CustomerController extends Controller
     {
         $this->guard($table);
 
+        $guestName = session("guest:{$table->code}.name")
+            ?? $table->openOrders()->whereNotNull('customer_name')->latest()->value('customer_name');
+
         return view('customer.welcome', [
             'table' => $table,
+            'guestName' => $guestName,
             'activeOrders' => $table->openOrders()->where('status', '!=', 'served')->count(),
         ]);
     }
@@ -77,7 +81,41 @@ class CustomerController extends Controller
         $openOrdersCount = (clone $openOrders)->count();
         $openBillTotal = (float) (clone $openOrders)->sum('total');
 
-        return view('customer.menu', compact('table', 'menu', 'openOrdersCount', 'openBillTotal'));
+        return view('customer.menu', [
+            'table' => $table,
+            'menu' => $menu,
+            'openOrdersCount' => $openOrdersCount,
+            'openBillTotal' => $openBillTotal,
+            'sessionGuest' => session("guest:{$table->code}"),
+        ]);
+    }
+
+    public function saveGuest(Request $request, DiningTable $table)
+    {
+        $this->guard($table);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'phone' => ['required', 'regex:/^[0-9]{10}$/'],
+        ]);
+
+        $name = trim($data['name']);
+        session(["guest:{$table->code}" => ['name' => $name, 'phone' => $data['phone']]]);
+
+        \Illuminate\Support\Facades\DB::table('customer_visits')->updateOrInsert(
+            [
+                'dining_table_id' => $table->id,
+                'phone' => $data['phone'],
+                'visit_date' => today()->toDateString(),
+            ],
+            [
+                'name' => $name,
+                'updated_at' => now(),
+                'created_at' => now(),
+            ]
+        );
+
+        return response()->json(['ok' => true]);
     }
 
     public function placeOrder(Request $request, DiningTable $table)
@@ -90,9 +128,17 @@ class CustomerController extends Controller
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:50'],
             'items.*.notes' => ['nullable', 'string', 'max:200'],
             'notes' => ['nullable', 'string', 'max:500'],
+            'customer_name' => ['nullable', 'string', 'max:80'],
+            'customer_phone' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $order = $this->orders->place($table, $data['items'], $data['notes'] ?? null);
+        $order = $this->orders->place(
+            $table,
+            $data['items'],
+            $data['notes'] ?? null,
+            $data['customer_name'] ?? null,
+            $data['customer_phone'] ?? null
+        );
 
         return response()->json([
             'order_number' => $order->order_number,
@@ -196,9 +242,33 @@ class CustomerController extends Controller
             }
         }
 
+        $orderWithCustomer = $bill['orders']->first(fn ($o) => filled($o->customer_name) || filled($o->customer_phone));
+        $todayVisit = \Illuminate\Support\Facades\DB::table('customer_visits')
+            ->where('dining_table_id', $table->id)
+            ->whereDate('visit_date', today())
+            ->latest('id')
+            ->first();
+
+        $customerName = $orderWithCustomer?->customer_name
+            ?? session("guest:{$table->code}.name")
+            ?? $request->query('name')
+            ?? $todayVisit?->name;
+
+        $customerPhone = $orderWithCustomer?->customer_phone
+            ?? session("guest:{$table->code}.phone")
+            ?? $request->query('phone')
+            ?? $todayVisit?->phone;
+
+        if ($customerName) {
+            $safeName = \Illuminate\Support\Str::slug($customerName, '_');
+            $filename = $safeName . '-' . $filename;
+        }
+
         $pdf = Pdf::loadView('customer.bill-pdf', [
             'table' => $table,
             'bill' => $bill,
+            'customerName' => $customerName,
+            'customerPhone' => $customerPhone,
             'restaurantName' => Setting::get('restaurant_name'),
             'restaurantTagline' => Setting::get('restaurant_tagline'),
         ])->setPaper('a4', 'portrait');
@@ -266,7 +336,7 @@ class CustomerController extends Controller
         $data = $request->validate([
             'rating' => ['required', 'integer', 'between:1,5'],
             'comment' => ['nullable', 'string', 'max:1000'],
-            'customer_name' => ['nullable', 'string', 'max:80'],
+            'customer_name' => ['required', 'string', 'max:80'],
         ]);
 
         Review::create($data + [
@@ -274,7 +344,7 @@ class CustomerController extends Controller
             'order_id' => $table->orders()->latest()->value('id'),
         ]);
 
-        return redirect()->route('customer.review', $table)
-            ->with('reviewed', (int) $data['rating']);
+        return redirect()->route('customer.welcome', $table)
+            ->with('success', 'Thank you for your review!');
     }
 }

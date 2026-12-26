@@ -38,7 +38,7 @@
         </div>
     </div>
 
-    <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
+    <nav class="no-scrollbar flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         @foreach ($links as [$route, $label, $icon, $pattern])
             @php $active = request()->routeIs($pattern); @endphp
             <a href="{{ route($route) }}"

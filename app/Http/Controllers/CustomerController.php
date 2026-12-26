@@ -81,12 +81,20 @@ class CustomerController extends Controller
         $openOrdersCount = (clone $openOrders)->count();
         $openBillTotal = (float) (clone $openOrders)->sum('total');
 
+        $sessionGuest = session("guest:{$table->code}");
+        if (! $sessionGuest && ($loggedCustomer = auth('customer')->user())) {
+            $sessionGuest = [
+                'name' => $loggedCustomer->display_name,
+                'phone' => $loggedCustomer->phone,
+            ];
+        }
+
         return view('customer.menu', [
             'table' => $table,
             'menu' => $menu,
             'openOrdersCount' => $openOrdersCount,
             'openBillTotal' => $openBillTotal,
-            'sessionGuest' => session("guest:{$table->code}"),
+            'sessionGuest' => $sessionGuest,
         ]);
     }
 
@@ -132,12 +140,32 @@ class CustomerController extends Controller
             'customer_phone' => ['nullable', 'string', 'max:20'],
         ]);
 
+        $loggedCustomer = auth('customer')->user();
+        $custName = $data['customer_name'] ?? session("guest:{$table->code}.name") ?? $loggedCustomer?->display_name;
+        $custPhone = $data['customer_phone'] ?? session("guest:{$table->code}.phone") ?? $loggedCustomer?->phone;
+
+        if ($custName && $custPhone) {
+            \Illuminate\Support\Facades\DB::table('customer_visits')->updateOrInsert(
+                [
+                    'dining_table_id' => $table->id,
+                    'phone' => $custPhone,
+                    'visit_date' => today()->toDateString(),
+                ],
+                [
+                    'name' => trim($custName),
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                ]
+            );
+        }
+
         $order = $this->orders->place(
             $table,
             $data['items'],
             $data['notes'] ?? null,
-            $data['customer_name'] ?? null,
-            $data['customer_phone'] ?? null
+            $custName,
+            $custPhone,
+            $loggedCustomer?->id
         );
 
         return response()->json([

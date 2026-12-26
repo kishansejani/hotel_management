@@ -125,6 +125,7 @@
     { key: 'date', label: 'Date' },
     { key: 'order', label: 'Order' },
     { key: 'table', label: 'Table' },
+    { key: 'customer', label: 'Customer' },
     { key: 'amount', label: 'Amount' },
     { key: 'method', label: 'Method' },
     { key: 'breakdown', label: 'Cash / Online' },
@@ -142,10 +143,11 @@
                     <x-th-sort col="date" :index="0" label="Date" />
                     <x-th-sort col="order" :index="1" label="Order" />
                     <x-th-sort col="table" :index="2" label="Table" />
-                    <x-th-sort col="amount" :index="3" label="Amount" />
-                    <x-th-sort col="method" :index="4" label="Method" />
-                    <x-th-sort col="breakdown" :index="5" label="Cash / Online" />
-                    <x-th-sort col="ref" :index="6" label="Reference" />
+                    <x-th-sort col="customer" :index="3" label="Customer" />
+                    <x-th-sort col="amount" :index="4" label="Amount" />
+                    <x-th-sort col="method" :index="5" label="Method" />
+                    <x-th-sort col="breakdown" :index="6" label="Cash / Online" />
+                    <x-th-sort col="ref" :index="7" label="Reference" />
                 </tr>
             </thead>
             <tbody x-ref="tbody">
@@ -168,6 +170,14 @@
                         <a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700 hover:underline">#{{ $o->order_number }}</a>
                     </td>
                     <td x-show="isVisible('table')">{{ $o->diningTable?->name ?? '–' }}</td>
+                    <td x-show="isVisible('customer')" data-sort="{{ $o->customer_name ?? '' }}">
+                        @if ($o->customer_name)
+                            <div class="font-medium text-stone-800">{{ $o->customer_name }}</div>
+                            @if ($o->customer_phone)<div class="text-[11px] text-stone-400">{{ $o->customer_phone }}</div>@endif
+                        @else
+                            <span class="text-stone-400">–</span>
+                        @endif
+                    </td>
                     <td x-show="isVisible('amount')" data-sort="{{ $o->total }}" class="font-semibold text-stone-900">{{ $m($o->total) }}</td>
                     <td x-show="isVisible('method')">
                         @if ($o->payment_method === 'online')
@@ -194,7 +204,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="py-10 text-center text-stone-500">No payments found for this period.</td></tr>
+                <tr><td colspan="8" class="py-10 text-center text-stone-500">No payments found for this period.</td></tr>
             @endforelse
             </tbody>
         </table>

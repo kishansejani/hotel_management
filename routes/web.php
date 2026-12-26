@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerPortalController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\WaiterController;
@@ -49,12 +51,33 @@ Route::post('razorpay/webhook', [PaymentController::class, 'webhook'])->name('ra
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/customer-login/send-otp', [CustomerAuthController::class, 'sendOtp'])->name('customer.otp.send')->middleware('throttle:15,1');
+    Route::post('/customer-login/verify-otp', [CustomerAuthController::class, 'verifyOtp'])->name('customer.otp.verify')->middleware('throttle:15,1');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email')->middleware('throttle:5,1');
     Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+Route::post('/customer-logout', [CustomerAuthController::class, 'logout'])->name('customer.logout')->middleware('auth:customer');
+
+/*
+|--------------------------------------------------------------------------
+| Logged-in Customer Portal (Mobile OTP)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth:customer')->prefix('customer')->name('customer.portal.')->controller(CustomerPortalController::class)->group(function () {
+    Route::get('/', 'home')->name('home');
+    Route::get('/slots', 'slots')->name('slots');
+    Route::get('/slots/availability', 'availability')->name('slots.availability');
+    Route::post('/slots', 'bookSlot')->name('slots.store');
+    Route::post('/slots/{slot}/cancel', 'cancelSlot')->name('slots.cancel');
+    Route::get('/history', 'history')->name('history');
+    Route::get('/reviews', 'reviews')->name('reviews');
+    Route::post('/reviews', 'storeReview')->name('reviews.store');
+    Route::get('/profile', 'profile')->name('profile');
+    Route::put('/profile', 'updateProfile')->name('profile.update');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -115,6 +138,12 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
     Route::get('payments', [Admin\PaymentController::class, 'index'])->name('payments');
 
     Route::get('customers', [Admin\CustomerController::class, 'index'])->name('customers');
+
+    Route::get('slots', [Admin\SlotController::class, 'index'])->name('slots.index');
+    Route::post('slots/settings', [Admin\SlotController::class, 'saveSettings'])->name('slots.settings');
+    Route::post('slots/overrides', [Admin\SlotController::class, 'saveOverride'])->name('slots.overrides.store');
+    Route::delete('slots/overrides/{override}', [Admin\SlotController::class, 'deleteOverride'])->name('slots.overrides.destroy');
+    Route::post('slots/{slot}/status', [Admin\SlotController::class, 'updateStatus'])->name('slots.status');
 
     Route::get('reviews', [Admin\ReviewController::class, 'index'])->name('reviews');
 

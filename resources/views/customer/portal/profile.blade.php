@@ -15,7 +15,7 @@
 
     <div class="flex flex-wrap items-center gap-4 border-b border-stone-100 pb-5">
         <div class="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-100 text-2xl font-bold text-brand-700 ring-2 ring-brand-200">
-            <template x-if="preview"><img :src="preview" class="size-full object-cover"></template>
+            <template x-if="preview"><img :src="preview" x-on:error="preview = null" class="size-full object-cover"></template>
             <template x-if="!preview"><span>{{ strtoupper(substr($customer->display_name, 0, 1)) }}</span></template>
         </div>
         <div>

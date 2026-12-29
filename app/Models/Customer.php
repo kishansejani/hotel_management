@@ -34,7 +34,11 @@ class Customer extends Authenticatable
 
     public function getAvatarUrlAttribute(): ?string
     {
-        return $this->profile_photo ? Storage::disk('public')->url($this->profile_photo) : null;
+        if (! $this->profile_photo || ! Storage::disk('public')->exists($this->profile_photo)) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->profile_photo);
     }
 
     public function getDisplayNameAttribute(): string

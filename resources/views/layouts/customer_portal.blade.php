@@ -10,14 +10,15 @@
 
 <div class="mx-auto min-h-screen max-w-md bg-cream pb-[calc(6rem+env(safe-area-inset-bottom))] sm:shadow-xl">
     <header class="sticky top-0 z-30 flex items-center justify-between gap-2 bg-cream/95 px-4 py-3 backdrop-blur">
-        <a href="{{ route('customer.portal.home') }}" class="flex min-w-0 items-center gap-2.5">
-            @if ($cust->avatar_url)
-                <img src="{{ $cust->avatar_url }}" class="size-9 shrink-0 rounded-full object-cover ring-2 ring-brand-200">
-            @else
+        <a href="{{ route('customer.portal.home') }}" class="flex min-w-0 items-center gap-2.5" x-data="{ imgOk: {{ $cust->avatar_url ? 'true' : 'false' }} }">
+            <template x-if="imgOk">
+                <img src="{{ $cust->avatar_url }}" x-on:error="imgOk = false" class="size-9 shrink-0 rounded-full object-cover ring-2 ring-brand-200">
+            </template>
+            <template x-if="!imgOk">
                 <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white">
                     {{ strtoupper(substr($cust->display_name, 0, 1)) }}
                 </span>
-            @endif
+            </template>
             <div class="min-w-0">
                 <div class="truncate font-display text-base font-bold text-brand-800 leading-tight">{{ \App\Models\Setting::get('restaurant_name') }}</div>
                 <div class="truncate text-[11px] font-medium text-stone-500">Welcome, {{ $cust->display_name }}</div>

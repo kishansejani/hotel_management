@@ -83,16 +83,46 @@ class SalesReport
         $from = $day->copy()->startOfDay();
         $to = $day->copy()->endOfDay();
         $total = $this->totalBetween($from, $to);
+        $count = $this->countBetween($from, $to);
         $prev = $this->totalBetween($from->copy()->subDay(), $to->copy()->subDay());
         $growth = self::growth($total, $prev);
-        $top = $this->topItems($from, $to, 3)->map(fn ($i) => "• {$i->name} × {$i->qty}")->implode("\n");
+
+        $paid = Order::where('payment_status', 'paid')
+            ->whereBetween('created_at', [$from, $to])
+            ->get(['total', 'payment_method', 'cash_amount', 'online_amount']);
+
+        $cash = 0.0;
+        $online = 0.0;
+        foreach ($paid as $o) {
+            if ($o->payment_method === 'split') {
+                $cash += (float) ($o->cash_amount ?? 0);
+                $online += (float) ($o->online_amount ?? max(0, (float) $o->total - (float) ($o->cash_amount ?? 0)));
+            } elseif ($o->payment_method === 'online') {
+                $online += (float) $o->total;
+            } else {
+                $cash += (float) $o->total;
+            }
+        }
+
+        $top = $this->topItems($from, $to, 5)
+            ->values()
+            ->map(fn ($i, $idx) => ($idx + 1) . ". {$i->name} × {$i->qty} (" . \App\Models\Setting::money($i->revenue) . ')')
+            ->implode("\n");
+
+        $name = \App\Models\Setting::get('restaurant_name') ?: config('app.name');
 
         return implode("\n", array_filter([
-            "Daily Sales Report – {$day->format('d M Y')}",
-            'Orders: '.$this->countBetween($from, $to),
-            'Sales: '.\App\Models\Setting::money($total),
-            $growth !== null ? 'vs yesterday: '.($growth >= 0 ? '+' : '').$growth.'%' : null,
-            $top ? "Top items:\n".$top : null,
+            "*{$name} — Daily Sales Report*",
+            "Date: *{$day->format('d M Y')}*",
+            '━━━━━━━━━━━━━━━━━━',
+            '*Summary*',
+            '• Total Orders: *' . $count . '*',
+            '• Total Sales: *' . \App\Models\Setting::money($total) . '*',
+            '• Cash: *' . \App\Models\Setting::money($cash) . '*  |  Online: *' . \App\Models\Setting::money($online) . '*',
+            $growth !== null ? '• vs Yesterday: *' . ($growth >= 0 ? '+' : '') . $growth . '%*' : null,
+            $top ? "\n*Top Selling Items*\n" . $top : null,
+            '━━━━━━━━━━━━━━━━━━',
+            "_Sent by {$name}_",
         ]));
     }
 }

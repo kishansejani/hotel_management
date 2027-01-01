@@ -115,6 +115,25 @@
     </div>
 </div>
 
+<div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <a href="{{ route('admin.expenses.index', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}" class="card flex items-center justify-between p-5 transition hover:shadow-md">
+        <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Expenses · {{ $periodLabel }}</div>
+            <div class="mt-1 text-xl font-extrabold text-red-600">{{ $m($expensesTotal ?? 0) }}</div>
+        </div>
+        <span class="rounded-xl bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 ring-1 ring-red-100">Manage Expenses →</span>
+    </a>
+    <div class="card flex items-center justify-between p-5 {{ ($netProfit ?? 0) >= 0 ? 'bg-brand-50/50 ring-brand-200' : 'bg-red-50/50 ring-red-200' }}">
+        <div>
+            <div class="text-xs font-semibold uppercase tracking-wider {{ ($netProfit ?? 0) >= 0 ? 'text-brand-700' : 'text-red-700' }}">Net Profit (Sales − Expenses)</div>
+            <div class="mt-1 text-xl font-extrabold {{ ($netProfit ?? 0) >= 0 ? 'text-brand-800' : 'text-red-700' }}">{{ $m($netProfit ?? 0) }}</div>
+        </div>
+        <span class="grid size-10 place-items-center rounded-xl {{ ($netProfit ?? 0) >= 0 ? 'bg-brand-100 text-brand-700' : 'bg-red-100 text-red-700' }}">
+            <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </span>
+    </div>
+</div>
+
 <div class="card mt-6 p-6">
     <div class="flex items-center justify-between">
         <h3 class="font-bold">Daily sales</h3>

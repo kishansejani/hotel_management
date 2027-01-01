@@ -11,11 +11,13 @@ class MenuItem extends Model
 {
     protected $fillable = [
         'category_id', 'name', 'description', 'price', 'image', 'prep_time',
-        'spice_level', 'is_veg', 'is_available', 'stock', 'sort_order',
+        'spice_level', 'variants', 'jain_available', 'is_veg', 'is_available', 'stock', 'sort_order',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'variants' => 'array',
+        'jain_available' => 'boolean',
         'is_veg' => 'boolean',
         'is_available' => 'boolean',
         'stock' => 'integer',

@@ -96,6 +96,20 @@
                 <p class="text-xs text-amber-700">Changing the code changes the QR – reprint it.</p>
                 <button class="btn-primary btn-sm w-full">Save changes</button>
             </form>
+            @if ($t->open_orders_count)
+                <form method="POST" action="{{ route('admin.tables.transfer', $t) }}" class="mt-3 flex items-center gap-1.5 border-t border-stone-100 pt-3">
+                    @csrf
+                    <select name="target_table_id" required class="input py-1.5 text-xs flex-1">
+                        <option value="">Transfer / Merge to...</option>
+                        @foreach ($tables as $other)
+                            @if ($other->id !== $t->id && $other->is_active)
+                                <option value="{{ $other->id }}">{{ $other->name }}{{ $other->open_orders_count ? ' (Occupied)' : '' }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                    <button type="submit" class="btn-light btn-sm shrink-0 text-brand-700">Move</button>
+                </form>
+            @endif
             <form id="del-t-{{ $t->id }}" method="POST" action="{{ route('admin.tables.destroy', $t) }}">@csrf @method('DELETE')</form>
         </div>
     @endforeach

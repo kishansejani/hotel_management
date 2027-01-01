@@ -72,13 +72,34 @@ class CustomerPortalController extends Controller
     public function availability(Request $request)
     {
         $request->validate([
-            'table_id' => ['required', 'exists:dining_tables,id'],
+            'table_id' => ['nullable', 'exists:dining_tables,id'],
+            'table_ids' => ['nullable', 'string'],
             'date' => ['required', 'date'],
         ]);
 
-        return response()->json(
-            TableSlot::slotsForTableAndDate((int) $request->table_id, Carbon::parse($request->date)->toDateString())
-        );
+        $date = Carbon::parse($request->date)->toDateString();
+        $ids = collect(explode(',', (string) $request->input('table_ids', '')))
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->whenEmpty(fn () => collect([(int) $request->table_id])->filter());
+
+        if ($ids->count() <= 1) {
+            return response()->json(TableSlot::slotsForTableAndDate((int) $ids->first(), $date));
+        }
+
+        $all = $ids->map(fn ($id) => TableSlot::slotsForTableAndDate($id, $date));
+        $first = $all->first();
+        $commonAvailable = collect($first['available'])->filter(function ($slot) use ($all) {
+            return $all->every(fn ($res) => collect($res['available'])->contains('start', $slot['start']));
+        })->values();
+
+        $allBooked = $all->flatMap(fn ($res) => $res['booked'])->unique('id')->values();
+
+        return response()->json([
+            'available' => $commonAvailable,
+            'booked' => $allBooked,
+            'hours' => $first['hours'] ?? null,
+        ]);
     }
 
     public function bookSlot(Request $request)
@@ -86,7 +107,9 @@ class CustomerPortalController extends Controller
         $customer = $this->customer();
 
         $data = $request->validate([
-            'dining_table_id' => ['required', 'exists:dining_tables,id'],
+            'dining_table_id' => ['nullable', 'exists:dining_tables,id'],
+            'dining_table_ids' => ['nullable', 'array', 'min:1'],
+            'dining_table_ids.*' => ['integer', 'exists:dining_tables,id'],
             'booking_date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:H:i'],
             'notes' => ['nullable', 'string', 'max:500'],
@@ -94,6 +117,15 @@ class CustomerPortalController extends Controller
             'items.*.id' => ['required', 'integer', 'exists:menu_items,id'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:50'],
         ]);
+
+        $tableIds = collect($data['dining_table_ids'] ?? [])
+            ->whenEmpty(fn () => collect([$data['dining_table_id'] ?? null])->filter())
+            ->unique()
+            ->values();
+
+        if ($tableIds->isEmpty()) {
+            return back()->withErrors(['dining_table_ids' => 'Please select at least one table.']);
+        }
 
         $date = Carbon::parse($data['booking_date'])->toDateString();
         $hours = TableSlot::hoursForDate($date);
@@ -108,9 +140,8 @@ class CustomerPortalController extends Controller
             return back()->withErrors(['start_time' => 'Please select a future time slot.']);
         }
 
-        $slot = DB::transaction(function () use ($customer, $data, $date, $start, $end) {
-            // Re-verify no overlap with existing booked/checked_in slots + 10 min buffer
-            $existing = TableSlot::where('dining_table_id', $data['dining_table_id'])
+        $bookedSlots = DB::transaction(function () use ($customer, $data, $tableIds, $date, $start, $end) {
+            $existing = TableSlot::whereIn('dining_table_id', $tableIds)
                 ->whereDate('booking_date', $date)
                 ->whereIn('status', ['booked', 'checked_in'])
                 ->lockForUpdate()
@@ -121,7 +152,7 @@ class CustomerPortalController extends Controller
                 $bEnd = Carbon::parse($date . ' ' . $b->end_time);
                 if ($start->lt($bEnd) && $end->gt($bStart)) {
                     throw \Illuminate\Validation\ValidationException::withMessages([
-                        'start_time' => 'This slot was just booked. Please pick another available slot.',
+                        'start_time' => 'One of the selected tables was just booked for this time. Please pick another slot.',
                     ]);
                 }
             }
@@ -148,29 +179,44 @@ class CustomerPortalController extends Controller
                 ];
             }
 
-            $slot = TableSlot::create([
-                'dining_table_id' => $data['dining_table_id'],
-                'customer_id' => $customer->id,
-                'customer_name' => $customer->display_name,
-                'customer_phone' => $customer->phone,
-                'booking_date' => $date,
-                'start_time' => $start->format('H:i:s'),
-                'end_time' => $end->format('H:i:s'),
-                'buffer_minutes' => TableSlot::BUFFER_MINUTES,
-                'status' => 'booked',
-                'notes' => $data['notes'] ?? null,
-                'pre_order_total' => $preTotal,
-            ]);
+            $created = collect();
+            foreach ($tableIds as $idx => $tid) {
+                $slot = TableSlot::create([
+                    'dining_table_id' => $tid,
+                    'customer_id' => $customer->id,
+                    'customer_name' => $customer->display_name,
+                    'customer_phone' => $customer->phone,
+                    'booking_date' => $date,
+                    'start_time' => $start->format('H:i:s'),
+                    'end_time' => $end->format('H:i:s'),
+                    'buffer_minutes' => TableSlot::BUFFER_MINUTES,
+                    'status' => 'booked',
+                    'notes' => $data['notes'] ?? null,
+                    'pre_order_total' => $idx === 0 ? $preTotal : 0,
+                ]);
 
-            if ($rows) {
-                $slot->items()->createMany($rows);
+                if ($idx === 0 && $rows) {
+                    $slot->items()->createMany($rows);
+                }
+                $created->push($slot);
             }
 
-            return $slot;
+            return $created;
         });
 
+        $slot = $bookedSlots->first();
+        $tableNames = $bookedSlots->load('diningTable')->pluck('diningTable.name')->implode(', ');
+
+        app(\App\Services\WhatsAppNotifier::class)->customerSlotConfirmed(
+            $customer->phone,
+            $customer->display_name,
+            $tableNames,
+            $slot->booking_date->format('d M Y'),
+            $slot->time_range
+        );
+
         return redirect()->route('customer.portal.history')
-            ->with('success', 'Slot booked for ' . $slot->time_range . '!');
+            ->with('success', "Slot booked ({$tableNames}) for {$slot->time_range}!");
     }
 
     public function cancelSlot(Request $request, TableSlot $slot)

@@ -142,7 +142,7 @@
         @forelse ($liveOrders as $o)
             <tr>
                 <td><a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700">#{{ $o->order_number }}</a></td>
-                <td>{{ $o->diningTable->name }}</td>
+                <td>{{ $o->diningTable?->name ?? '—' }}</td>
                 <td><x-status :status="$o->status" /></td>
                 <td>{{ $m($o->total) }}</td>
                 <td class="text-stone-500">{{ $o->created_at->diffForHumans() }}</td>

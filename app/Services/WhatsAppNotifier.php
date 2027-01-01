@@ -23,7 +23,7 @@ class WhatsAppNotifier
         $this->send(sprintf(
             'New order #%d · %s · %s',
             $order->order_number,
-            $order->diningTable->name,
+            $order->order_type === 'takeaway' ? 'Takeaway / Parcel' : ($order->diningTable?->name ?? 'Table'),
             Setting::money($order->total)
         ));
     }
@@ -33,12 +33,95 @@ class WhatsAppNotifier
         $this->send(sprintf('Low stock: %s – %d portions left', $item->name, $item->stock));
     }
 
+    public function customerOrderPlaced(Order $order): void
+    {
+        if (! $order->customer_phone) {
+            return;
+        }
+
+        $brand = strtoupper((string) Setting::get('restaurant_name', 'Spice Garden'));
+        $name = $order->customer_name ?: 'Guest';
+        $table = $order->diningTable?->name ?? 'Table';
+        $lines = $order->items->map(fn ($i) => "• {$i->quantity}× {$i->name}")->implode("\n");
+
+        $msg = "🍽️ {$brand}\n"
+            . "Thank you, {$name}!\n\n"
+            . "Your order #{$order->order_number} has been received for {$table}.\n"
+            . "{$lines}\n\n"
+            . "Order Total: " . Setting::money($order->total) . "\n"
+            . "We are preparing your food fresh. Track live status from your table menu!";
+
+        $this->sendTo($order->customer_phone, $msg);
+    }
+
+    public function customerOrderReady(Order $order): void
+    {
+        if (! $order->customer_phone) {
+            return;
+        }
+
+        $brand = strtoupper((string) Setting::get('restaurant_name', 'Spice Garden'));
+        $name = $order->customer_name ?: 'Guest';
+        $table = $order->diningTable?->name ?? 'your table';
+
+        $msg = "✅ {$brand} — ORDER READY\n"
+            . "Hi {$name},\n\n"
+            . "Your order #{$order->order_number} for {$table} is READY!\n"
+            . "Our team is bringing it to your table shortly. Enjoy your meal! 😊";
+
+        $this->sendTo($order->customer_phone, $msg);
+    }
+
+    public function customerSlotConfirmed(?string $phone, string $customerName, string $tableNames, string $dateStr, string $timeRange): void
+    {
+        if (! $phone) {
+            return;
+        }
+
+        $brand = strtoupper((string) Setting::get('restaurant_name', 'Spice Garden'));
+        $name = $customerName ?: 'Guest';
+
+        $msg = "📅 {$brand} — TABLE SLOT CONFIRMED\n"
+            . "Hi {$name},\n\n"
+            . "Your table reservation is confirmed!\n"
+            . "Table: {$tableNames}\n"
+            . "Date: {$dateStr}\n"
+            . "Time: {$timeRange}\n\n"
+            . "We look forward to welcoming you! 🙏";
+
+        $this->sendTo($phone, $msg);
+    }
+
+    public function customerPaymentThankYou(?string $phone, ?string $customerName, string $tableName, string $orderNumbers, string $amountFormatted, string $methodLabel): void
+    {
+        if (! $phone) {
+            return;
+        }
+
+        $brand = strtoupper((string) Setting::get('restaurant_name', 'Spice Garden'));
+        $name = $customerName ?: 'Guest';
+
+        $msg = "🧾 {$brand} — PAYMENT RECEIVED\n"
+            . "Thank you for dining with us, {$name}!\n\n"
+            . "Table: {$tableName}\n"
+            . "Orders: {$orderNumbers}\n"
+            . "Paid Amount: {$amountFormatted} ({$methodLabel})\n\n"
+            . "We hope you loved the food! Please share your feedback on our menu page. Visit again! 🌿";
+
+        $this->sendTo($phone, $msg);
+    }
+
     public function send(string $message): void
     {
-        Log::build(['driver' => 'single', 'path' => storage_path('logs/whatsapp.log')])
-            ->info($message);
+        $this->sendTo((string) Setting::get('owner_whatsapp'), $message);
+    }
 
-        $to = preg_replace('/\D/', '', (string) Setting::get('owner_whatsapp'));
+    public function sendTo(?string $phone, string $message): void
+    {
+        Log::build(['driver' => 'single', 'path' => storage_path('logs/whatsapp.log')])
+            ->info(($phone ? "[to:{$phone}] " : '') . $message);
+
+        $to = preg_replace('/\D/', '', (string) $phone);
         if (! $to) {
             return;
         }

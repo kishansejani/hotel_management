@@ -89,4 +89,21 @@ class WaiterController extends Controller
 
         return response()->json(['ok' => true, 'orders' => $count]);
     }
+
+    public function transfer(Request $request, DiningTable $table)
+    {
+        $data = $request->validate([
+            'target_code' => ['required', 'string', 'exists:dining_tables,code'],
+        ]);
+
+        $target = DiningTable::where('code', $data['target_code'])->firstOrFail();
+        if ($target->id === $table->id) {
+            return response()->json(['message' => 'Cannot transfer to the same table.'], 422);
+        }
+
+        $moved = $table->openOrders()->update(['dining_table_id' => $target->id]);
+        $table->serviceRequests()->where('status', 'pending')->update(['dining_table_id' => $target->id]);
+
+        return response()->json(['ok' => true, 'moved' => $moved, 'target' => $target->name]);
+    }
 }

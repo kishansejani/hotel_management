@@ -96,7 +96,20 @@ class MenuItemController extends Controller
 
         $data['is_veg'] = true;
         $data['is_available'] = $request->boolean('is_available');
+        $data['jain_available'] = $request->boolean('jain_available');
         $data['sort_order'] = $data['sort_order'] ?? 0;
+
+        $vNames = $request->input('variants_name', []);
+        $vPrices = $request->input('variants_price', []);
+        $variants = [];
+        foreach ((array) $vNames as $idx => $vName) {
+            $vName = trim((string) $vName);
+            $vPrice = $vPrices[$idx] ?? null;
+            if ($vName !== '' && is_numeric($vPrice) && (float) $vPrice >= 0) {
+                $variants[] = ['name' => $vName, 'price' => round((float) $vPrice, 2)];
+            }
+        }
+        $data['variants'] = count($variants) ? $variants : null;
 
         if ($request->hasFile('image_file')) {
             $this->deleteImage($item?->image);

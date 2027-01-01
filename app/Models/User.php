@@ -16,7 +16,7 @@ class User extends Authenticatable
         'waiter' => 'Waiter',
     ];
 
-    protected $fillable = ['name', 'email', 'password', 'role', 'phone', 'is_active'];
+    protected $fillable = ['name', 'email', 'password', 'role', 'daily_salary', 'phone', 'is_active'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -26,6 +26,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'daily_salary' => 'decimal:2',
             'orders_seen_at' => 'datetime',
             'payments_seen_at' => 'datetime',
         ];

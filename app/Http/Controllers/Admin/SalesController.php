@@ -132,6 +132,9 @@ class SalesController extends Controller
             ->groupBy('payment_method')
             ->get();
 
+        $expensesTotal = (float) \App\Models\Expense::whereBetween('expense_date', [$from->toDateString(), $to->toDateString()])->sum('amount');
+        $netProfit = $current - $expensesTotal;
+
         return [
             'days' => $hasCustom ? null : $days,
             'daysCount' => $days,
@@ -144,6 +147,8 @@ class SalesController extends Controller
             'growth' => SalesReport::growth($current, $previous),
             'orders' => $orders,
             'avgOrder' => $orders ? $current / $orders : 0,
+            'expensesTotal' => $expensesTotal,
+            'netProfit' => $netProfit,
             'daily' => $report->dailyBetween($from, $to),
             'topItems' => $report->topItems($from, $to, 20),
             'byMethod' => $byMethod,

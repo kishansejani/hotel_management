@@ -52,8 +52,10 @@
             <span><span class="block font-bold">Request Waiter</span><span class="text-xs text-stone-500">One tap, we'll come</span></span>
         </button>
         <button @click="wifi = true" class="card flex flex-col items-start gap-3 p-4 text-left active:scale-[.98]">
-            <span class="grid size-11 place-items-center rounded-xl bg-sky-50 text-2xl">📶</span>
-            <span><span class="block font-bold">Free WiFi</span><span class="text-xs text-stone-500">Get the password</span></span>
+            <span class="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                <svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5l8.5 8.5a2 2 0 010 2.8l-5.2 5.2a2 2 0 01-2.8 0L4 11V6a3 3 0 013-3z"/></svg>
+            </span>
+            <span><span class="block font-bold">Today's Offers</span><span class="text-xs text-stone-500">Coupons &amp; discounts</span></span>
         </button>
         <a href="{{ route('customer.bill', $table) }}" class="card flex flex-col items-start gap-3 p-4 active:scale-[.98]">
             <span class="grid size-11 place-items-center rounded-xl bg-brand-50 text-2xl">🧾</span>
@@ -65,24 +67,41 @@
         </a>
     </div>
 
-    {{-- WiFi sheet --}}
-    <div x-show="wifi" x-cloak class="fixed inset-0 z-50 flex items-end justify-center bg-black/40" @click.self="wifi=false">
-        <div x-show="wifi" x-transition:enter="transition duration-200" x-transition:enter-start="translate-y-full" class="w-full max-w-md rounded-t-3xl bg-white p-6 pb-10">
+    {{-- Offers sheet --}}
+    @php
+        $offers = \App\Models\Coupon::where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhereDate('expires_at', '>=', today()))
+            ->orderBy('min_order')
+            ->get();
+    @endphp
+    <div x-show="wifi" x-cloak class="fixed inset-0 z-[60] flex items-end justify-center bg-black/40" @click.self="wifi=false">
+        <div x-show="wifi" x-transition:enter="transition duration-200" x-transition:enter-start="translate-y-full" class="max-h-[80vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6 pb-10">
             <div class="mx-auto mb-5 h-1.5 w-12 rounded-full bg-stone-200"></div>
-            <h2 class="text-xl font-bold">📶 Free WiFi</h2>
-            <dl class="mt-4 space-y-3">
-                <div class="rounded-xl bg-stone-50 p-3">
-                    <dt class="text-xs font-semibold uppercase text-stone-500">Network</dt>
-                    <dd class="text-lg font-semibold">{{ \App\Models\Setting::get('wifi_name') }}</dd>
-                </div>
-                <div class="flex items-center rounded-xl bg-stone-50 p-3">
-                    <div>
-                        <dt class="text-xs font-semibold uppercase text-stone-500">Password</dt>
-                        <dd class="font-mono text-lg font-semibold">{{ \App\Models\Setting::get('wifi_password') }}</dd>
+            <h2 class="font-display text-xl font-bold text-brand-800">Today's Offers &amp; Coupons</h2>
+            <p class="mt-1 text-xs text-stone-500">Apply any code at Checkout to get instant savings.</p>
+            <div class="mt-4 space-y-2.5">
+                @forelse ($offers as $of)
+                    <div class="flex items-center justify-between gap-3 rounded-2xl bg-brand-50/70 p-3.5 ring-1 ring-brand-200">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-lg bg-white px-2 py-0.5 font-mono text-xs font-bold text-brand-800 ring-1 ring-brand-200">{{ $of->code }}</span>
+                                <span class="text-xs font-bold text-brand-700">
+                                    {{ $of->type === 'percent' ? rtrim(rtrim((string) $of->value, '0'), '.') . '% OFF' : \App\Models\Setting::money($of->value) . ' OFF' }}
+                                </span>
+                            </div>
+                            <div class="mt-1 text-[11px] text-stone-600">
+                                @if ($of->min_order > 0) Min order {{ \App\Models\Setting::money($of->min_order) }} @else No minimum order @endif
+                                @if ($of->max_discount) · Up to {{ \App\Models\Setting::money($of->max_discount) }} @endif
+                            </div>
+                        </div>
+                        <button type="button" @click="copy(@js($of->code))" class="btn-primary btn-sm shrink-0">Copy</button>
                     </div>
-                    <button @click="copy(@js(\App\Models\Setting::get('wifi_password')))" class="btn-primary ml-auto" x-text="copied ? 'Copied ✓' : 'Copy'"></button>
-                </div>
-            </dl>
+                @empty
+                    <div class="rounded-2xl bg-stone-50 p-6 text-center text-sm text-stone-500">
+                        No active promo codes right now.
+                    </div>
+                @endforelse
+            </div>
         </div>
     </div>
 </div>

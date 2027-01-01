@@ -11,10 +11,10 @@
                 <p class="mt-1 text-sm text-brand-100">{{ $customer->phone }} · Scan a table QR or book a table slot with pre-ordered food.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('customer.portal.slots') }}" class="btn btn-sm bg-white text-brand-800 hover:bg-brand-50">
+                <a href="{{ route('customer.portal.slots') }}" class="btn btn-sm bg-white text-brand-800 hover:bg-brand-50" x-text="$store.lang.t('Book Table Slot →')">
                     Book Table Slot →
                 </a>
-                <a :href="'/t/' + activeTable + '/menu'" class="btn btn-sm bg-brand-600 text-white ring-1 ring-white/30 hover:bg-brand-500">
+                <a :href="'/t/' + activeTable + '/menu'" class="btn btn-sm bg-brand-600 text-white ring-1 ring-white/30 hover:bg-brand-500" x-text="$store.lang.t('Open Menu →')">
                     Open Menu →
                 </a>
             </div>
@@ -25,7 +25,7 @@
     <div class="card p-5 sm:p-6">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-bold text-stone-900">Table QR Codes</h2>
+                <h2 class="text-lg font-bold text-stone-900" x-text="$store.lang.t('Table QR Codes')">Table QR Codes</h2>
                 <p class="text-xs text-stone-500">Pick a table to view its QR code or open its menu directly.</p>
             </div>
             <div class="flex flex-wrap gap-1.5">

@@ -34,6 +34,8 @@ class NotificationController extends Controller
         return [
             'orders' => Order::where('created_at', '>', $user->orders_seen_at)->count(),
             'payments' => Payment::where('status', 'paid')->where('paid_at', '>', $user->payments_seen_at)->count(),
+            'kitchen' => Order::whereIn('status', ['received', 'preparing'])->count(),
+            'waiter' => \App\Models\ServiceRequest::where('status', 'pending')->count() + Order::where('status', 'ready')->count(),
             'latest' => $latest ? '#'.$latest->order_number.' · '.$latest->diningTable?->name : null,
         ];
     }

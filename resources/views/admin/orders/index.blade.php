@@ -72,7 +72,7 @@
                     <td x-show="isVisible('order')" data-sort="{{ $o->order_number }}">
                         <a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700 hover:underline">#{{ $o->order_number }}</a>
                     </td>
-                    <td x-show="isVisible('table')">{{ $o->diningTable->name }}</td>
+                    <td x-show="isVisible('table')">{{ $o->diningTable?->name ?? '—' }}</td>
                     <td x-show="isVisible('customer')" data-sort="{{ $o->customer_name ?? '' }}">
                         @if ($o->customer_name)
                             <div class="font-medium text-stone-800">{{ $o->customer_name }}</div>

@@ -159,12 +159,21 @@ document.addEventListener('alpine:init', () => {
         save() { localStorage.setItem(this.key, JSON.stringify(this.lines)); },
         qty(id) { return this.lines.find((l) => l.id === id)?.qty || 0; },
         add(item, qty = 1) {
-            const line = this.lines.find((l) => l.id === item.id);
+            const line = this.lines.find((l) => l.id === item.id && (l.variant || null) === (item.variant || null) && !!l.jain === !!item.jain);
             if (line) {
                 line.qty += qty;
                 if (item.image) line.image = item.image;
             } else {
-                this.lines.push({ id: item.id, name: item.name, price: item.price, image: item.image || null, qty, notes: '' });
+                this.lines.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    image: item.image || null,
+                    variant: item.variant || null,
+                    jain: !!item.jain,
+                    qty,
+                    notes: '',
+                });
             }
             this.save();
         },
@@ -172,12 +181,89 @@ document.addEventListener('alpine:init', () => {
             const line = this.lines.find((l) => l.id === id);
             if (!line) return;
             line.qty--;
-            if (line.qty <= 0) this.lines = this.lines.filter((l) => l.id !== id);
+            if (line.qty <= 0) this.lines = this.lines.filter((l) => l !== line);
             this.save();
         },
         clear() { this.lines = []; this.save(); },
         get count() { return this.lines.reduce((s, l) => s + l.qty, 0); },
         get subtotal() { return this.lines.reduce((s, l) => s + l.qty * l.price, 0); },
+    });
+
+    const dict = {
+        en: {
+            Home: 'Home', Menu: 'Menu', Orders: 'Orders', Checkout: 'Checkout',
+            'Book Slot': 'Book Slot', History: 'History', Reviews: 'Reviews', Profile: 'Profile', 'Log out': 'Log out',
+            'Table Tab': 'Table Tab', Track: 'Track', 'Search dishes…': 'Search dishes…', ADD: 'ADD', 'Not available': 'Not available',
+            'View Cart →': 'View Cart →', 'Your Cart': 'Your Cart', Subtotal: 'Subtotal', Tax: 'Tax', 'Order Total': 'Order Total',
+            'Place Order': 'Place Order', 'Sending to kitchen…': 'Sending to kitchen…', 'Add to Cart': 'Add to Cart', 'Pure Veg': 'Pure Veg',
+            'Select Portion': 'Select Portion', 'Jain Preparation': 'Jain Preparation', 'No onion, no garlic': 'No onion, no garlic',
+            'No dishes found.': 'No dishes found.', 'Any instructions for the kitchen?': 'Any instructions for the kitchen?',
+            'Checkout & Bill': 'Checkout & Bill', 'Order more': '+ Order more', Discount: 'Discount', 'Promo / Coupon code': 'Promo / Coupon code',
+            Apply: 'Apply', Remove: 'Remove', Total: 'Total', 'Download Bill PDF': 'Download Bill PDF',
+            'How would you like to pay?': 'How would you like to pay?', 'Online Payment': 'Online Payment',
+            'Cash at Table': 'Cash at Table', 'Pay at Counter': 'Pay at Counter',
+            'Book Table Slot →': 'Book Table Slot →', 'Takeaway / Parcel →': 'Takeaway / Parcel →', 'Open Menu →': 'Open Menu →',
+            'Table QR Codes': 'Table QR Codes',
+            Starters: 'Starters', Mains: 'Mains', Drinks: 'Drinks', Beverages: 'Beverages', Desserts: 'Desserts', Breads: 'Breads', Rice: 'Rice',
+        },
+        gu: {
+            Home: 'હોમ', Menu: 'મેનુ', Orders: 'ઓર્ડર', Checkout: 'બિલ',
+            'Book Slot': 'સ્લોટ બુક', History: 'હિસ્ટ્રી', Reviews: 'રિવ્યુ', Profile: 'પ્રોફાઇલ', 'Log out': 'લૉગ આઉટ',
+            'Table Tab': 'ટેબલ બિલ', Track: 'ટ્રેક', 'Search dishes…': 'વાનગી શોધો…', ADD: 'ઉમેરો', 'Not available': 'ઉપલબ્ધ નથી',
+            'View Cart →': 'કાર્ટ જુઓ →', 'Your Cart': 'તમારું કાર્ટ', Subtotal: 'સબટોટલ', Tax: 'ટેક્સ', 'Order Total': 'કુલ રકમ',
+            'Place Order': 'ઓર્ડર કરો', 'Sending to kitchen…': 'રસોડામાં મોકલાઈ રહ્યું છે…', 'Add to Cart': 'કાર્ટમાં ઉમેરો', 'Pure Veg': 'શુદ્ધ શાકાહારી',
+            'Select Portion': 'પોર્શન પસંદ કરો', 'Jain Preparation': 'જૈન બનાવટ', 'No onion, no garlic': 'ડુંગળી-લસણ વગર',
+            'No dishes found.': 'કોઈ વાનગી મળી નથી.', 'Any instructions for the kitchen?': 'રસોડા માટે કોઈ ખાસ સૂચના?',
+            'Checkout & Bill': 'ચેકઆઉટ અને બિલ', 'Order more': '+ વધુ ઓર્ડર કરો', Discount: 'ડિસ્કાઉન્ટ', 'Promo / Coupon code': 'પ્રોમો / કૂપન કોડ',
+            Apply: 'લાગુ કરો', Remove: 'દૂર કરો', Total: 'કુલ', 'Download Bill PDF': 'બિલ PDF ડાઉનલોડ કરો',
+            'How would you like to pay?': 'તમે કેવી રીતે ચૂકવણી કરશો?', 'Online Payment': 'ઓનલાઈન પેમેન્ટ',
+            'Cash at Table': 'ટેબલ પર રોકડ', 'Pay at Counter': 'કાઉન્ટર પર ચૂકવો',
+            'Book Table Slot →': 'ટેબલ સ્લોટ બુક કરો →', 'Takeaway / Parcel →': 'ટેકઅવે / પાર્સલ →', 'Open Menu →': 'મેનુ ખોલો →',
+            'Table QR Codes': 'ટેબલ QR કોડ્સ',
+            Starters: 'સ્ટાર્ટર્સ', Mains: 'મેઇન કોર્સ', Drinks: 'પીણાં', Beverages: 'પીણાં', Desserts: 'મીઠાઈ', Breads: 'રોટલી / નાન', Rice: 'ભાત / બિરયાની',
+        },
+        hi: {
+            Home: 'होम', Menu: 'मेनू', Orders: 'ऑर्डर', Checkout: 'बिल',
+            'Book Slot': 'स्लॉट बुक', History: 'हिस्ट्री', Reviews: 'रिव्यू', Profile: 'प्रोफ़ाइल', 'Log out': 'लॉग आउट',
+            'Table Tab': 'टेबल बिल', Track: 'ट्रैक', 'Search dishes…': 'डिश खोजें…', ADD: 'जोड़ें', 'Not available': 'उपलब्ध नहीं',
+            'View Cart →': 'कार्ट देखें →', 'Your Cart': 'आपका कार्ट', Subtotal: 'सबटोटल', Tax: 'टैक्स', 'Order Total': 'कुल राशि',
+            'Place Order': 'ऑर्डर करें', 'Sending to kitchen…': 'किचन में भेजा जा रहा है…', 'Add to Cart': 'कार्ट में जोड़ें', 'Pure Veg': 'शुद्ध शाकाहारी',
+            'Select Portion': 'पोर्शन चुनें', 'Jain Preparation': 'जैन तैयारी', 'No onion, no garlic': 'बिना प्याज़-लहसुन',
+            'No dishes found.': 'कोई डिश नहीं मिली।', 'Any instructions for the kitchen?': 'किचन के लिए कोई निर्देश?',
+            'Checkout & Bill': 'चेकआउट और बिल', 'Order more': '+ और ऑर्डर करें', Discount: 'छूट', 'Promo / Coupon code': 'प्रोमो / कूपन कोड',
+            Apply: 'लागू करें', Remove: 'हटाएं', Total: 'कुल', 'Download Bill PDF': 'बिल PDF डाउनलोड करें',
+            'How would you like to pay?': 'आप भुगतान कैसे करना चाहेंगे?', 'Online Payment': 'ऑनलाइन पेमेंट',
+            'Cash at Table': 'टेबल पर नकद', 'Pay at Counter': 'काउंटर पर भुगतान',
+            'Book Table Slot →': 'टेबल स्लॉट बुक करें →', 'Takeaway / Parcel →': 'टेकअवे / पार्सल →', 'Open Menu →': 'मेनू खोलें →',
+            'Table QR Codes': 'टेबल QR कोड',
+            Starters: 'स्टार्टर्स', Mains: 'मेन कोर्स', Drinks: 'पेय', Beverages: 'पेय', Desserts: 'मिठाई', Breads: 'रोटी / नान', Rice: 'चावल / बिरयानी',
+        },
+    };
+    Alpine.store('lang', {
+        current: localStorage.getItem('cust_lang') || 'en',
+        set(code) {
+            const next = ['en', 'gu', 'hi'].includes(code) ? code : 'en';
+            const prev = this.current;
+            this.current = next;
+            localStorage.setItem('cust_lang', next);
+
+            if (next === 'en') {
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
+                if (prev !== 'en') location.reload();
+                return;
+            }
+
+            document.cookie = 'googtrans=/en/' + next + '; path=/;';
+            const combo = document.querySelector('.goog-te-combo');
+            if (combo) {
+                combo.value = next;
+                combo.dispatchEvent(new Event('change'));
+            }
+        },
+        t(key) {
+            return dict[this.current]?.[key] || key;
+        },
     });
 });
 

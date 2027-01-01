@@ -16,7 +16,14 @@
             @endisset
             <span class="truncate font-display text-lg font-bold text-brand-800">{{ \App\Models\Setting::get('restaurant_name') }}</span>
         </a>
-        <span class="badge shrink-0 bg-brand-600 px-3 py-1 text-white">{{ $table->name }}</span>
+        <div class="flex shrink-0 items-center gap-1.5">
+            <div x-data class="notranslate flex items-center rounded-full bg-white p-0.5 text-[10px] font-bold ring-1 ring-stone-200">
+                <button type="button" @click="$store.lang.set('en')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'en' ? 'bg-brand-600 text-white' : 'text-stone-500'">EN</button>
+                <button type="button" @click="$store.lang.set('gu')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'gu' ? 'bg-brand-600 text-white' : 'text-stone-500'">ગુજ</button>
+                <button type="button" @click="$store.lang.set('hi')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'hi' ? 'bg-brand-600 text-white' : 'text-stone-500'">हिं</button>
+            </div>
+            <span class="notranslate badge shrink-0 bg-brand-600 px-3 py-1 text-white">{{ $table->name }}</span>
+        </div>
     </header>
 
     <main>
@@ -45,11 +52,12 @@
                         <span class="absolute -right-2 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-saffron-500 px-1 text-[10px] font-bold text-white">{{ $activeOrdersCount }}</span>
                     @endif
                 </span>
-                {{ $label }}
+                <span x-data x-text="$store.lang.t(@js($label))">{{ $label }}</span>
             </a>
         @endforeach
     </div>
 </nav>
+@include('partials.lang-translate')
 @stack('scripts')
 </body>
 </html>

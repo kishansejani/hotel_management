@@ -130,6 +130,20 @@ class RazorpayService
                 Setting::money($payment->amount),
                 $paymentId
             ));
+
+            $paidOrders = Order::whereIn('id', $payment->order_ids ?? [])->get();
+            $orderNums = $paidOrders->pluck('order_number')->map(fn ($n) => '#' . $n)->implode(', ');
+            $byPhone = $paidOrders->filter(fn ($o) => filled($o->customer_phone))->groupBy('customer_phone');
+            foreach ($byPhone as $phone => $custOrders) {
+                $this->whatsapp->customerPaymentThankYou(
+                    $phone,
+                    $custOrders->first()->customer_name,
+                    $payment->diningTable->name,
+                    $orderNums,
+                    Setting::money($payment->amount),
+                    'Online Payment'
+                );
+            }
         }
 
         return $payment;

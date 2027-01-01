@@ -33,6 +33,8 @@ Route::prefix('t/{table}')->name('customer.')->controller(CustomerController::cl
     Route::get('/bill/pdf', 'billPdf')->name('bill.pdf');
     Route::get('/receipt/{payment}', 'receipt')->name('receipt');
     Route::post('/bill/request', 'requestBill')->name('bill.request')->middleware('throttle:10,1');
+    Route::post('/coupon', 'applyCoupon')->name('coupon.apply')->middleware('throttle:10,1');
+    Route::delete('/coupon', 'removeCoupon')->name('coupon.remove');
     Route::post('/waiter', 'requestWaiter')->name('waiter')->middleware('throttle:10,1');
     Route::get('/review', 'review')->name('review');
     Route::post('/review', 'storeReview')->name('review.store')->middleware('throttle:5,1');
@@ -101,6 +103,7 @@ Route::middleware(['auth', 'role:waiter'])->prefix('waiter')->name('waiter.')->g
     Route::post('/requests/{serviceRequest}/done', [WaiterController::class, 'completeRequest'])->name('request.done');
     Route::post('/orders/{order}/served', [WaiterController::class, 'serve'])->name('serve');
     Route::post('/tables/{table}/paid', [WaiterController::class, 'markPaid'])->name('paid');
+    Route::post('/tables/{table}/transfer', [WaiterController::class, 'transfer'])->name('transfer');
 });
 
 /*
@@ -119,6 +122,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
 
     Route::resource('tables', Admin\TableController::class)->except(['create', 'edit']);
     Route::post('tables/{table}/seats', [Admin\TableController::class, 'updateSeats'])->name('tables.seats');
+    Route::post('tables/{table}/transfer', [Admin\TableController::class, 'transfer'])->name('tables.transfer');
     Route::get('tables/{table}/qr.svg', [Admin\TableController::class, 'qr'])->name('tables.qr');
     Route::get('qr-print', [Admin\TableController::class, 'printAll'])->name('tables.print');
 
@@ -129,6 +133,17 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
     Route::post('orders/{order}/paid', [Admin\OrderController::class, 'markPaid'])->name('orders.paid');
 
     Route::resource('staff', Admin\StaffController::class)->parameters(['staff' => 'user'])->except(['show', 'create', 'edit']);
+
+    Route::get('attendance', [Admin\AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('attendance', [Admin\AttendanceController::class, 'store'])->name('attendance.store');
+    Route::post('attendance/holiday', [Admin\AttendanceController::class, 'toggleHoliday'])->name('attendance.holiday');
+    Route::get('attendance/{user}', [Admin\AttendanceController::class, 'show'])->name('attendance.show');
+    Route::post('attendance/{user}/salary', [Admin\AttendanceController::class, 'updateSalary'])->name('attendance.salary');
+    Route::get('attendance/{user}/export/pdf', [Admin\AttendanceController::class, 'exportPdf'])->name('attendance.pdf');
+    Route::get('attendance/{user}/export/excel', [Admin\AttendanceController::class, 'exportExcel'])->name('attendance.excel');
+
+    Route::resource('coupons', Admin\CouponController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('expenses', Admin\ExpenseController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('sales', [Admin\SalesController::class, 'index'])->name('sales');
     Route::get('sales/export/pdf', [Admin\SalesController::class, 'exportPdf'])->name('sales.pdf');

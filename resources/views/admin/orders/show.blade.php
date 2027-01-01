@@ -14,7 +14,7 @@
     <div class="card p-6 lg:col-span-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-                <div class="text-2xl font-bold">#{{ $order->order_number }} · {{ $order->diningTable->name }}</div>
+                <div class="text-2xl font-bold">#{{ $order->order_number }} · {{ $order->diningTable?->name ?? '—' }}</div>
                 <div class="text-sm text-stone-500">
                     {{ $order->created_at->format('d M Y, h:i A') }}
                     @if ($order->customer_name)

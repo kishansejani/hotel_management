@@ -56,6 +56,23 @@ class TableController extends Controller
         return back()->with('success', 'Table deleted.');
     }
 
+    public function transfer(Request $request, DiningTable $table)
+    {
+        $data = $request->validate([
+            'target_table_id' => ['required', 'integer', 'exists:dining_tables,id', 'different:source_id'],
+        ]);
+
+        if ((int) $data['target_table_id'] === $table->id) {
+            return back()->with('error', 'Cannot transfer to the same table.');
+        }
+
+        $target = DiningTable::findOrFail($data['target_table_id']);
+        $moved = $table->openOrders()->update(['dining_table_id' => $target->id]);
+        $table->serviceRequests()->where('status', 'pending')->update(['dining_table_id' => $target->id]);
+
+        return back()->with('ok', "Transferred {$moved} open order(s) from {$table->name} to {$target->name}.");
+    }
+
     public function qr(DiningTable $table, QrCode $qr)
     {
         return response($qr->svg($table->url, (int) request('size', 300)))

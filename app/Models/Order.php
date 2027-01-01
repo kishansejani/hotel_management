@@ -26,7 +26,7 @@ class Order extends Model
     ];
 
     protected $fillable = [
-        'order_number', 'dining_table_id', 'customer_name', 'customer_phone', 'status', 'subtotal', 'tax', 'total',
+        'order_number', 'dining_table_id', 'order_type', 'customer_id', 'customer_name', 'customer_phone', 'status', 'subtotal', 'tax', 'coupon_code', 'discount_amount', 'total',
         'payment_status', 'payment_method', 'cash_amount', 'online_amount', 'payment_id', 'notes',
         'preparing_at', 'ready_at', 'served_at', 'paid_at',
     ];
@@ -34,6 +34,7 @@ class Order extends Model
     protected $casts = [
         'subtotal' => 'decimal:2',
         'tax' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'total' => 'decimal:2',
         'cash_amount' => 'decimal:2',
         'online_amount' => 'decimal:2',
@@ -80,6 +81,10 @@ class Order extends Model
             $this->{$stamp} = now();
         }
         $this->save();
+
+        if ($status === 'ready' && $this->customer_phone) {
+            app(\App\Services\WhatsAppNotifier::class)->customerOrderReady($this);
+        }
     }
 
     /** Compact array for JSON polling endpoints (KDS, status tracker, waiter). */

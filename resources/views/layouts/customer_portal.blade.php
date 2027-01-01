@@ -25,9 +25,16 @@
             </div>
         </a>
 
-        <form method="POST" action="{{ route('customer.logout') }}">@csrf
-            <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-red-600 ring-1 ring-stone-200 transition hover:bg-red-50">Log out</button>
-        </form>
+        <div class="flex items-center gap-1.5">
+            <div x-data class="notranslate flex items-center rounded-full bg-white p-0.5 text-[10px] font-bold ring-1 ring-stone-200">
+                <button type="button" @click="$store.lang.set('en')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'en' ? 'bg-brand-600 text-white' : 'text-stone-500'">EN</button>
+                <button type="button" @click="$store.lang.set('gu')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'gu' ? 'bg-brand-600 text-white' : 'text-stone-500'">ગુજ</button>
+                <button type="button" @click="$store.lang.set('hi')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'hi' ? 'bg-brand-600 text-white' : 'text-stone-500'">हिं</button>
+            </div>
+            <form method="POST" action="{{ route('customer.logout') }}">@csrf
+                <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-red-600 ring-1 ring-stone-200 transition hover:bg-red-50" x-data x-text="$store.lang.t('Log out')">Log out</button>
+            </form>
+        </div>
     </header>
 
     <main class="px-4 pt-1">
@@ -51,11 +58,12 @@
             @php $active = request()->routeIs($route); @endphp
             <a href="{{ route($route) }}" class="flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold {{ $active ? 'text-brand-600' : 'text-stone-400' }}">
                 <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg>
-                <span>{{ $label }}</span>
+                <span x-data x-text="$store.lang.t(@js($label))">{{ $label }}</span>
             </a>
         @endforeach
     </div>
 </nav>
+@include('partials.lang-translate')
 @stack('scripts')
 </body>
 </html>

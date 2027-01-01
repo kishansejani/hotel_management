@@ -27,8 +27,10 @@
                            :class="hours?.is_closed && 'ring-2 ring-red-400 text-red-700'">
                 </div>
                 <div class="relative" @click.outside="tableOpen = false">
-                    <label class="label">Select Table</label>
-                    <input type="hidden" name="dining_table_id" :value="tableId" required>
+                    <label class="label">Select Table(s)</label>
+                    <template x-for="tid in tableIds" :key="tid">
+                        <input type="hidden" name="dining_table_ids[]" :value="tid">
+                    </template>
                     <button type="button" @click="tableOpen = !tableOpen"
                             class="flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3 py-2.5 text-left text-xs font-semibold text-stone-800 ring-1 ring-stone-200 transition hover:ring-brand-500 focus:ring-2 focus:ring-brand-500 sm:text-sm"
                             :class="tableOpen && 'ring-2 ring-brand-500'">
@@ -40,12 +42,13 @@
 
                     <div x-show="tableOpen" x-cloak
                          class="absolute left-0 z-40 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl bg-white p-1 shadow-lg ring-1 ring-stone-200">
+                        <div class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-stone-400">Tap to select 1 or more</div>
                         <template x-for="t in tablesList" :key="t.id">
-                            <button type="button" @click="tableId = t.id; tableOpen = false; loadSlots()"
+                            <button type="button" @click="toggleTable(t.id)"
                                     class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition"
-                                    :class="String(tableId) === String(t.id) ? 'bg-brand-50 text-brand-700' : 'text-stone-700 hover:bg-stone-50'">
+                                    :class="tableIds.includes(String(t.id)) ? 'bg-brand-50 text-brand-700' : 'text-stone-700 hover:bg-stone-50'">
                                 <span class="truncate" x-text="t.label"></span>
-                                <svg x-show="String(tableId) === String(t.id)" class="size-3.5 shrink-0 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <svg x-show="tableIds.includes(String(t.id))" class="size-3.5 shrink-0 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                             </button>
                         </template>
                     </div>
@@ -216,8 +219,8 @@
 function slotBooking() {
     return {
         date: @js($date),
-        tableId: @js((string) ($selectedTable?->id ?? '')),
-        tablesList: @js($tables->map(fn($t) => ['id' => (string) $t->id, 'label' => $t->name . ' (' . $t->seats . ' seats)'])->values()),
+        tableIds: @js($selectedTable ? [(string) $selectedTable->id] : []),
+        tablesList: @js($tables->map(fn($t) => ['id' => (string) $t->id, 'name' => $t->name, 'label' => $t->name . ' (' . $t->seats . ' seats)'])->values()),
         tableOpen: false,
         available: @js($slotData['available']),
         booked: @js($slotData['booked']),
@@ -227,8 +230,23 @@ function slotBooking() {
         loading: false,
         cart: {},
         get tableLabel() {
-            const f = this.tablesList.find(t => t.id === String(this.tableId));
-            return f ? f.label : 'Select table…';
+            if (!this.tableIds.length) return 'Select table(s)…';
+            if (this.tableIds.length === 1) {
+                const f = this.tablesList.find(t => t.id === this.tableIds[0]);
+                return f ? f.label : 'Select table(s)…';
+            }
+            return this.tableIds.map(id => this.tablesList.find(t => t.id === id)?.name).filter(Boolean).join(', ');
+        },
+        toggleTable(id) {
+            id = String(id);
+            if (this.tableIds.includes(id)) {
+                if (this.tableIds.length > 1) {
+                    this.tableIds = this.tableIds.filter(x => x !== id);
+                }
+            } else {
+                this.tableIds.push(id);
+            }
+            this.loadSlots();
         },
         get selectedLabel() {
             const f = this.available.find(s => s.start === this.selectedStart);
@@ -251,11 +269,11 @@ function slotBooking() {
             if (this.cart[id].qty <= 0) delete this.cart[id];
         },
         async loadSlots() {
-            if (!this.tableId || !this.date) return;
+            if (!this.tableIds.length || !this.date) return;
             this.loading = true;
             this.slotOpen = false;
             try {
-                const r = await api(@js(route('customer.portal.slots.availability')) + '?table_id=' + this.tableId + '&date=' + this.date);
+                const r = await api(@js(route('customer.portal.slots.availability')) + '?table_ids=' + this.tableIds.join(',') + '&date=' + this.date);
                 this.available = r.available;
                 this.booked = r.booked;
                 this.hours = r.hours || null;

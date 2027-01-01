@@ -16,6 +16,9 @@
         ['admin.slots.index', 'Slot Bookings', 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', 'admin.slots.*'],
         ['admin.customers', 'Customers', 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z', 'admin.customers'],
         ['admin.staff.index', 'Staff', 'M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 015-3.9m10-6.1a3 3 0 11-6 0 3 3 0 016 0zM9 8a3 3 0 11-6 0 3 3 0 016 0z', 'admin.staff.*'],
+        ['admin.attendance.index', 'Attendance', 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z', 'admin.attendance.*'],
+        ['admin.coupons.index', 'Coupons', 'M7 7h.01M7 3h5l8.5 8.5a2 2 0 010 2.8l-5.2 5.2a2 2 0 01-2.8 0L4 11V6a3 3 0 013-3z', 'admin.coupons.*'],
+        ['admin.expenses.index', 'Expenses', 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z', 'admin.expenses.*'],
         ['admin.sales', 'Sales', 'M3 3v18h18M7 15l4-4 3 3 5-6', 'admin.sales'],
         ['admin.payments', 'Payments', 'M3 7h18v10H3zM3 10h18M7 14h3', 'admin.payments'],
         ['admin.reviews', 'Reviews', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z', 'admin.reviews'],
@@ -60,6 +63,7 @@
                 <path d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1012 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/>
             </svg>
             <span class="flex-1">Kitchen Display</span>
+            <span x-show="counts.kitchen > 0" x-cloak x-text="counts.kitchen" class="grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white"></span>
             <svg class="size-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
         </a>
 
@@ -68,6 +72,7 @@
                 <path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/>
             </svg>
             <span class="flex-1">Waiter Screen</span>
+            <span x-show="counts.waiter > 0" x-cloak x-text="counts.waiter" class="grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold text-white"></span>
             <svg class="size-3.5 text-stone-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
         </a>
     </nav>

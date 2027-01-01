@@ -16,11 +16,11 @@ class OrderService
     /**
      * @param  array<int, array{id:int, qty:int, notes?:string|null}>  $lines
      */
-    public function place(DiningTable $table, array $lines, ?string $notes = null, ?string $customerName = null, ?string $customerPhone = null, ?int $customerId = null): Order
+    public function place(?DiningTable $table, array $lines, ?string $notes = null, ?string $customerName = null, ?string $customerPhone = null, ?int $customerId = null, string $orderType = 'dine_in'): Order
     {
         $lowStock = []; // items that just crossed the low-stock threshold
 
-        $order = DB::transaction(function () use ($table, $lines, $notes, $customerName, $customerPhone, $customerId, &$lowStock) {
+        $order = DB::transaction(function () use ($table, $lines, $notes, $customerName, $customerPhone, $customerId, $orderType, &$lowStock) {
             $ids = collect($lines)->pluck('id')->unique();
             $items = MenuItem::whereIn('id', $ids)->lockForUpdate()->get()->keyBy('id');
 
@@ -41,12 +41,25 @@ class OrderService
                     ]);
                 }
 
-                $lineTotal = round((float) $item->price * $qty, 2);
+                $unitPrice = (float) $item->price;
+                $displayName = $item->name;
+                if (! empty($line['variant']) && is_array($item->variants)) {
+                    $matched = collect($item->variants)->firstWhere('name', $line['variant']);
+                    if ($matched) {
+                        $unitPrice = (float) $matched['price'];
+                        $displayName .= ' (' . $matched['name'] . ')';
+                    }
+                }
+                if (! empty($line['jain']) && $item->jain_available) {
+                    $displayName .= ' [Jain]';
+                }
+
+                $lineTotal = round($unitPrice * $qty, 2);
                 $subtotal += $lineTotal;
                 $rows[] = [
                     'menu_item_id' => $item->id,
-                    'name' => $item->name,
-                    'price' => $item->price,
+                    'name' => $displayName,
+                    'price' => $unitPrice,
                     'quantity' => $qty,
                     'line_total' => $lineTotal,
                     'notes' => $line['notes'] ?? null,
@@ -69,7 +82,8 @@ class OrderService
 
             $order = Order::create([
                 'order_number' => Order::nextNumber(),
-                'dining_table_id' => $table->id,
+                'dining_table_id' => $table?->id,
+                'order_type' => $orderType,
                 'customer_id' => $customerId,
                 'customer_name' => $customerName,
                 'customer_phone' => $customerPhone,
@@ -86,6 +100,7 @@ class OrderService
 
         $order->load('items', 'diningTable');
         $this->whatsapp->newOrder($order);
+        $this->whatsapp->customerOrderPlaced($order);
 
         foreach ($lowStock as $item) {
             $this->whatsapp->lowStock($item);
@@ -128,12 +143,20 @@ class OrderService
             ? 'paid'
             : ($orders->contains('payment_status', 'requested') ? 'requested' : 'unpaid');
 
+        $subtotal = (float) $orders->sum('subtotal');
+        $tax = (float) $orders->sum('tax');
+        $discount = (float) $orders->sum('discount_amount');
+        $couponCode = $orders->firstWhere('coupon_code', '!=', null)?->coupon_code;
+        $total = max(0, round((float) $orders->sum('total') - $discount, 2));
+
         return [
             'orders' => $orders,
             'lines' => $lines,
-            'subtotal' => (float) $orders->sum('subtotal'),
-            'tax' => (float) $orders->sum('tax'),
-            'total' => (float) $orders->sum('total'),
+            'subtotal' => $subtotal,
+            'tax' => $tax,
+            'discount' => $discount,
+            'coupon_code' => $couponCode,
+            'total' => $total,
             'tax_percent' => (float) Setting::get('tax_percent'),
             'payment_status' => $paymentStatus,
             'payment' => $payment,
@@ -142,12 +165,33 @@ class OrderService
 
     public function markTablePaid(DiningTable $table, ?string $method = null): int
     {
-        return $table->openOrders()->get()->each(function (Order $order) use ($method) {
+        $orders = $table->openOrders()->get();
+
+        $paidCount = $orders->each(function (Order $order) use ($method) {
             $order->update([
                 'payment_status' => 'paid',
                 'payment_method' => $method ?? $order->payment_method ?? 'cash',
                 'paid_at' => now(),
             ]);
         })->count();
+
+        if ($paidCount > 0) {
+            $total = Setting::money(max(0, (float) $orders->sum('total') - (float) $orders->sum('discount_amount')));
+            $orderNums = $orders->pluck('order_number')->map(fn ($n) => '#' . $n)->implode(', ');
+            $methodKey = $method ?? $orders->first()?->payment_method ?? 'cash';
+            $methodLabel = Order::PAYMENT_METHODS[$methodKey] ?? ucfirst($methodKey);
+
+            $byPhone = $orders->filter(fn ($o) => filled($o->customer_phone))->groupBy('customer_phone');
+            foreach ($byPhone as $phone => $custOrders) {
+                $custName = $custOrders->first()->customer_name;
+                $this->whatsapp->customerPaymentThankYou($phone, $custName, $table->name, $orderNums, $total, $methodLabel);
+            }
+        }
+
+        if ($paidCount > 0 && request()->hasSession()) {
+            session()->forget("guest:{$table->code}");
+        }
+
+        return $paidCount;
     }
 }

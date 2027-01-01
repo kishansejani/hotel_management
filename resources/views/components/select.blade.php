@@ -6,6 +6,7 @@
     'autoSubmit' => false,
     'size' => 'md',
     'disabled' => false,
+    'form' => null,
 ])
 
 @php
@@ -34,7 +35,7 @@
      }"
      @click.outside="open = false"
      @keydown.escape.window="open = false">
-    <input type="hidden" name="{{ $name }}" :value="val">
+    <input type="hidden" name="{{ $name }}" :value="val" @if($form) form="{{ $form }}" @endif>
     <button type="button"
             @if($disabled) disabled @endif
             @click="open = !open"

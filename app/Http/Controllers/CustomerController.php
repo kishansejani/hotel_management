@@ -73,6 +73,8 @@ class CustomerController extends Controller
                 'prep_time' => $i->prep_time,
                 'spice_level' => $i->spice_level,
                 'is_veg' => $i->is_veg,
+                'jain_available' => (bool) $i->jain_available,
+                'variants' => $i->variants ?? [],
                 'available' => $i->isOrderable(),
             ])->values(),
         ]);
@@ -84,8 +86,9 @@ class CustomerController extends Controller
         $sessionGuest = session("guest:{$table->code}");
         if (! $sessionGuest && ($loggedCustomer = auth('customer')->user())) {
             $sessionGuest = [
-                'name' => $loggedCustomer->display_name,
+                'name' => $loggedCustomer->name,
                 'phone' => $loggedCustomer->phone,
+                'locked_phone' => true,
             ];
         }
 
@@ -109,6 +112,10 @@ class CustomerController extends Controller
 
         $name = trim($data['name']);
         session(["guest:{$table->code}" => ['name' => $name, 'phone' => $data['phone']]]);
+
+        if (($loggedCustomer = auth('customer')->user()) && ! $loggedCustomer->name) {
+            $loggedCustomer->update(['name' => $name]);
+        }
 
         \Illuminate\Support\Facades\DB::table('customer_visits')->updateOrInsert(
             [
@@ -134,6 +141,8 @@ class CustomerController extends Controller
             'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.id' => ['required', 'integer', 'exists:menu_items,id'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:50'],
+            'items.*.variant' => ['nullable', 'string', 'max:40'],
+            'items.*.jain' => ['nullable', 'boolean'],
             'items.*.notes' => ['nullable', 'string', 'max:200'],
             'notes' => ['nullable', 'string', 'max:500'],
             'customer_name' => ['nullable', 'string', 'max:80'],
@@ -224,10 +233,16 @@ class CustomerController extends Controller
             ->latest('paid_at')
             ->first();
 
+        $coupons = \App\Models\Coupon::where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhereDate('expires_at', '>=', today()))
+            ->orderBy('min_order')
+            ->get();
+
         return view('customer.bill', [
             'table' => $table,
             'bill' => $this->orders->billFor($table),
             'lastPayment' => $lastPayment,
+            'coupons' => $coupons,
         ]);
     }
 
@@ -374,5 +389,43 @@ class CustomerController extends Controller
 
         return redirect()->route('customer.welcome', $table)
             ->with('success', 'Thank you for your review!');
+    }
+
+    public function applyCoupon(Request $request, DiningTable $table)
+    {
+        $this->guard($table);
+        $data = $request->validate(['code' => ['required', 'string', 'max:32']]);
+        $code = strtoupper(trim($data['code']));
+
+        $openOrders = $table->openOrders()->get();
+        if ($openOrders->isEmpty()) {
+            return back()->with('error', 'No open orders on this table.');
+        }
+
+        $coupon = \App\Models\Coupon::where('code', $code)->first();
+        $subtotal = (float) $openOrders->sum('subtotal');
+
+        if (! $coupon || ! $coupon->isValidFor($subtotal)) {
+            return back()->with('error', 'Invalid, expired, or ineligible coupon code.');
+        }
+
+        $discount = $coupon->discountFor($subtotal);
+        $first = $openOrders->first();
+        foreach ($openOrders as $order) {
+            $order->update([
+                'coupon_code' => $order->id === $first->id ? $coupon->code : null,
+                'discount_amount' => $order->id === $first->id ? $discount : 0,
+            ]);
+        }
+
+        return back()->with('success', "Coupon {$coupon->code} applied! Saved " . Setting::money($discount) . '.');
+    }
+
+    public function removeCoupon(DiningTable $table)
+    {
+        $this->guard($table);
+        $table->openOrders()->update(['coupon_code' => null, 'discount_amount' => 0]);
+
+        return back()->with('success', 'Coupon removed.');
     }
 }

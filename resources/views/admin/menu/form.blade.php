@@ -84,8 +84,32 @@
         </div>
     </div>
 
+    <div class="rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200/70"
+         x-data="{ variants: @js(old('variants', $item->variants ?? [])) }">
+        <div class="mb-2 flex items-center justify-between">
+            <div>
+                <div class="text-sm font-bold text-stone-800">Portion Variants (optional)</div>
+                <div class="text-xs text-stone-500">e.g. Half / Full, Regular / Large with custom prices</div>
+            </div>
+            <button type="button" @click="variants.push({ name: '', price: '' })" class="btn-light btn-sm text-brand-700">+ Add variant</button>
+        </div>
+        <div class="space-y-2">
+            <template x-for="(v, idx) in variants" :key="idx">
+                <div class="flex items-center gap-2">
+                    <input type="text" name="variants_name[]" x-model="v.name" placeholder="Variant (e.g. Half)" class="input bg-white flex-1 py-1.5 text-sm">
+                    <input type="number" step="0.01" min="0" name="variants_price[]" x-model="v.price" placeholder="Price" class="input bg-white w-28 py-1.5 text-sm">
+                    <button type="button" @click="variants.splice(idx, 1)" class="rounded-lg p-2 text-red-500 hover:bg-red-50" title="Remove">
+                        <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </template>
+            <p x-show="!variants.length" class="text-xs text-stone-400">No variants added — base price will be used.</p>
+        </div>
+    </div>
+
     <div class="flex flex-wrap gap-6">
         <label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="is_available" value="1" @checked(old('is_available', $item->is_available)) class="size-4 rounded text-brand-600"> Available (ON)</label>
+        <label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox" name="jain_available" value="1" @checked(old('jain_available', $item->jain_available ?? false)) class="size-4 rounded text-brand-600"> Jain Option Available</label>
     </div>
 
     <div class="flex justify-end gap-2 border-t border-stone-100 pt-5">

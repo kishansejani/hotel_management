@@ -41,7 +41,9 @@
                         <template x-if="r.type === 'bill'">
                             <button @click="paid(r.table_code)" class="btn-sm btn btn-primary">Paid ✓</button>
                         </template>
-                        <button @click="done(r)" class="btn-sm btn btn-light">Done</button>
+                        <template x-if="r.type !== 'bill'">
+                            <button @click="done(r)" class="btn-sm btn btn-light">Done</button>
+                        </template>
                     </div>
                 </template>
                 <p x-show="!requests.length" class="py-6 text-center text-sm text-stone-400">No requests right now</p>
@@ -160,9 +162,20 @@
                     </template>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 border-t border-stone-100 bg-stone-50/70 px-5 py-3">
-                    <button type="button" @click="selectedCode = null" class="btn-light btn-sm">Close</button>
-                    <button type="button" x-show="activeTable.occupied" @click="paid(activeTable.code); selectedCode = null" class="btn-primary btn-sm">Mark Table Paid</button>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 bg-stone-50/70 px-5 py-3">
+                    <div x-show="activeTable.occupied" class="flex items-center gap-1.5">
+                        <select x-model="transferTarget" class="input py-1.5 text-xs w-36">
+                            <option value="">Move to table...</option>
+                            <template x-for="ot in tables.filter(x => x.code !== activeTable.code)" :key="ot.code">
+                                <option :value="ot.code" x-text="ot.name + (ot.occupied ? ' (Merge)' : '')"></option>
+                            </template>
+                        </select>
+                        <button type="button" @click="transferTable()" :disabled="!transferTarget" class="btn-light btn-sm text-brand-700 disabled:opacity-40">Move</button>
+                    </div>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" @click="selectedCode = null" class="btn-light btn-sm">Close</button>
+                        <button type="button" x-show="activeTable.occupied" @click="paid(activeTable.code); selectedCode = null" class="btn-primary btn-sm">Mark Table Paid</button>
+                    </div>
                 </div>
             </div>
         </template>
@@ -174,13 +187,24 @@
 <script>
 function waiter() {
     return {
-        requests: [], ready: [], tables: [], seen: new Set(), first: true, soundOn: false, now: Date.now(), selectedCode: null,
+        requests: [], ready: [], tables: [], seen: new Set(), first: true, soundOn: false, now: Date.now(), selectedCode: null, transferTarget: '',
         get activeTable() {
             if (!this.selectedCode) return null;
             return this.tables.find(t => t.code === this.selectedCode) || null;
         },
         openTable(t) {
             this.selectedCode = t.code;
+            this.transferTarget = '';
+        },
+        async transferTable() {
+            if (!this.activeTable || !this.transferTarget) return;
+            try {
+                const res = await api(@js(url('waiter/tables')) + '/' + this.activeTable.code + '/transfer', 'POST', { target_code: this.transferTarget });
+                Alpine.store('toast').show('Moved to ' + res.target);
+                this.selectedCode = null;
+                this.transferTarget = '';
+                this.load();
+            } catch (e) { Alpine.store('toast').show(e.message, 'error'); }
         },
         async load() {
             try {

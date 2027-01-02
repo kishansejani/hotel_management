@@ -167,3 +167,18 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
     Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings');
     Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
 });
+
+// Serve uploaded media directly from storage/app/public (works even without public/storage symlink)
+Route::get('media/{path}', function (string $path) {
+    $full = storage_path('app/public/' . ltrim($path, '/'));
+    abort_unless(is_file($full), 404);
+
+    return response()->file($full);
+})->where('path', '.*')->name('media');
+
+Route::get('storage/{path}', function (string $path) {
+    $full = storage_path('app/public/' . ltrim($path, '/'));
+    abort_unless(is_file($full), 404);
+
+    return response()->file($full);
+})->where('path', '.*');

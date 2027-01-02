@@ -33,7 +33,7 @@
         @php $brandLogo = \App\Models\Setting::get('restaurant_logo'); @endphp
         <div class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-600 text-white shadow-xs">
             @if ($brandLogo)
-                <img src="{{ asset('storage/' . $brandLogo) }}" alt="Logo" class="size-full object-cover">
+                <img src="{{ url('media/' . ltrim($brandLogo, '/')) }}" alt="Logo" class="size-full object-cover">
             @else
                 <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>

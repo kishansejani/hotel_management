@@ -7,7 +7,7 @@
     <div class="card space-y-4 p-6">
         <h3 class="font-bold">Restaurant</h3>
 
-        @php $logoUrl = !empty($settings['restaurant_logo']) ? asset('storage/' . $settings['restaurant_logo']) : null; @endphp
+        @php $logoUrl = !empty($settings['restaurant_logo']) ? url('media/' . ltrim($settings['restaurant_logo'], '/')) : null; @endphp
         <div class="flex flex-wrap items-center gap-4 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200/70"
              x-data="{ preview: @js($logoUrl), remove: false, pick(e) { const f = e.target.files?.[0]; if (f) { this.remove = false; this.preview = URL.createObjectURL(f); } } }">
             <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-600 text-white ring-1 ring-stone-200">

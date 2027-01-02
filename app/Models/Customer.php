@@ -38,7 +38,7 @@ class Customer extends Authenticatable
             return null;
         }
 
-        return Storage::disk('public')->url($this->profile_photo);
+        return url('media/' . ltrim($this->profile_photo, '/'));
     }
 
     public function getDisplayNameAttribute(): string

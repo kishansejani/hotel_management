@@ -205,7 +205,7 @@ class CustomerPortalController extends Controller
         });
 
         $slot = $bookedSlots->first();
-        $tableNames = $bookedSlots->load('diningTable')->pluck('diningTable.name')->implode(', ');
+        $tableNames = DiningTable::whereIn('id', $tableIds)->orderBy('code')->pluck('name')->implode(', ');
 
         app(\App\Services\WhatsAppNotifier::class)->customerSlotConfirmed(
             $customer->phone,

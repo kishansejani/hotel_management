@@ -17,6 +17,32 @@
 </style>
 <div id="google_translate_element" class="hidden notranslate"></div>
 <script>
+    document.addEventListener('alpine:init', () => {
+        if (!window.Alpine || Alpine.store('lang')) return;
+        Alpine.store('lang', {
+            current: localStorage.getItem('cust_lang') || 'en',
+            set(code) {
+                const next = ['en', 'gu', 'hi'].includes(code) ? code : 'en';
+                const prev = this.current;
+                this.current = next;
+                localStorage.setItem('cust_lang', next);
+                if (next === 'en') {
+                    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
+                    if (prev !== 'en') location.reload();
+                    return;
+                }
+                document.cookie = 'googtrans=/en/' + next + '; path=/;';
+                const combo = document.querySelector('.goog-te-combo');
+                if (combo) {
+                    combo.value = next;
+                    combo.dispatchEvent(new Event('change'));
+                }
+            },
+            t(key) { return key; },
+        });
+    });
+
     window.googleTranslateElementInit = function () {
         new google.translate.TranslateElement({
             pageLanguage: 'en',

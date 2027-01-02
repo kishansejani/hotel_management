@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\MenuItem;
+use App\Models\Setting;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -23,6 +25,23 @@ class MenuItemController extends Controller
             'items' => $items,
             'categories' => Category::orderBy('sort_order')->get(),
         ]);
+    }
+
+    public function downloadMenuPdf()
+    {
+        $categories = Category::where('is_active', true)
+            ->orderBy('sort_order')
+            ->with(['menuItems' => fn ($q) => $q->where('is_available', true)->orderBy('sort_order')->orderBy('name')])
+            ->get()
+            ->filter(fn ($c) => $c->menuItems->isNotEmpty());
+
+        $pdf = Pdf::loadView('admin.menu.pdf', [
+            'categories' => $categories,
+            'restaurantName' => Setting::get('restaurant_name'),
+            'restaurantTagline' => Setting::get('restaurant_tagline'),
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download(Str::slug((string) Setting::get('restaurant_name', 'Menu')) . '-Table-Menu.pdf');
     }
 
     public function create()

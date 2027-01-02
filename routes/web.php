@@ -117,6 +117,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
 
     Route::resource('categories', Admin\CategoryController::class)->except(['show', 'create', 'edit']);
 
+    Route::get('menu/download-pdf', [Admin\MenuItemController::class, 'downloadMenuPdf'])->name('menu.pdf');
     Route::resource('menu', Admin\MenuItemController::class)->parameters(['menu' => 'menuItem'])->except('show');
     Route::post('menu/{menuItem}/toggle', [Admin\MenuItemController::class, 'toggle'])->name('menu.toggle');
 
@@ -127,6 +128,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('admin')->name('admin.')->grou
     Route::get('qr-print', [Admin\TableController::class, 'printAll'])->name('tables.print');
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/export/pdf', [Admin\OrderController::class, 'exportPdf'])->name('orders.pdf');
     Route::get('orders/feed', [Admin\OrderController::class, 'feed'])->name('orders.feed');
     Route::get('orders/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::post('orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');

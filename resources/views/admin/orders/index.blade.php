@@ -1,5 +1,13 @@
 @extends('layouts.admin', ['title' => 'Orders'])
 
+@section('actions')
+    <a href="{{ route('admin.orders.pdf', request()->query()) }}"
+       class="btn-primary btn-sm inline-flex items-center gap-1.5">
+        <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Download PDF
+    </a>
+@endsection
+
 @section('content')
 <div x-data="smartTable('orders', [
     { key: 'order', label: 'Order' },
@@ -34,9 +42,12 @@
                       :auto-submit="true"
                       class="w-36" />
 
-            <input type="date" name="date" value="{{ request('date') }}" class="input w-40 py-2" onchange="this.form.submit()">
+            <input type="date" name="from" value="{{ request('from', request('date')) }}" title="From Date" class="input w-36 py-2">
+            <span class="text-xs text-stone-400">to</span>
+            <input type="date" name="to" value="{{ request('to') }}" title="To Date" class="input w-36 py-2">
+            <button type="submit" class="btn-light btn-sm py-2">Filter</button>
 
-            @if (request()->hasAny(['status', 'payment', 'table', 'date']))
+            @if (request()->hasAny(['status', 'payment', 'table', 'date', 'from', 'to']))
                 <a href="{{ route('admin.orders.index') }}" class="btn-light btn-sm">Clear</a>
             @endif
         </form>

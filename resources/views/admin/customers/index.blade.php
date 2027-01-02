@@ -101,7 +101,7 @@
             @forelse ($visits as $v)
                 <tr data-row>
                     <td x-show="isVisible('date')" data-sort="{{ $v->visit_date }}" class="whitespace-nowrap text-stone-500">
-                        {{ \Carbon\Carbon::parse($v->visit_date)->format('d M Y') }}
+                        {{ \Carbon\Carbon::parse($v->visit_date)->format('d-M-Y') }}
                     </td>
                     <td x-show="isVisible('table')" class="font-medium text-stone-800">{{ $v->table_name }}</td>
                     <td x-show="isVisible('name')" class="font-semibold text-stone-900">{{ $v->name }}</td>

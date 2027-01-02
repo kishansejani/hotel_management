@@ -26,6 +26,7 @@
 <div class="no-print sticky top-0 z-20 border-b border-stone-200 bg-white px-6 py-3.5 shadow-xs">
     <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.tables.index') }}" class="btn-light btn-sm">← Back</a>
             <span class="text-sm font-bold text-stone-800" x-text="selected.length + ' of ' + allCodes.length + ' table(s) selected'"></span>
             <button type="button" @click="selectAll()" class="btn-light btn-sm">All</button>
             <button type="button" @click="clearAll()" class="btn-light btn-sm">Clear</button>
@@ -56,13 +57,15 @@
     </div>
 </div>
 
-<div class="mx-auto grid max-w-4xl grid-cols-2 gap-6 p-6 print:p-0">
+<div class="mx-auto p-6 print:p-0"
+     :class="selected.length === 1 ? 'max-w-md print:flex print:min-h-[90vh] print:items-center print:justify-center' : 'grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2 print:max-w-md print:grid-cols-1 print:gap-5'">
     @foreach ($tables as $t)
         <div x-show="selected.includes('{{ $t->code }}')"
-             class="break-inside-avoid rounded-3xl border-2 border-brand-700 bg-white p-6 text-center">
+             :class="selected.length === 1 ? 'w-full print:py-10' : ((selected.indexOf('{{ $t->code }}') % 2 === 1 && selected.indexOf('{{ $t->code }}') < selected.length - 1) ? 'print:break-after-page print:h-[126mm]' : 'print:h-[126mm]')"
+             class="break-inside-avoid flex flex-col items-center justify-center rounded-3xl border-2 border-brand-700 bg-white p-6 text-center">
             <div class="font-display text-2xl font-bold text-brand-800">{{ \App\Models\Setting::get('restaurant_name') }}</div>
             <div class="mt-1 text-sm font-semibold uppercase tracking-widest text-saffron-600">Scan · Order · Enjoy</div>
-            <div class="qr mx-auto my-4 w-52">{!! $qr->inline($t->url, 400) !!}</div>
+            <div class="qr mx-auto my-4 w-52 print:w-48">{!! $qr->inline($t->url, 400) !!}</div>
             <div class="font-display text-4xl font-bold text-stone-900">{{ $t->name }}</div>
             <div class="mt-2 text-xs text-stone-500">Scan with your phone camera to see the menu &amp; order. No app needed.</div>
         </div>

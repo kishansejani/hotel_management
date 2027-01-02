@@ -12,14 +12,17 @@
     </form>
 
     <div class="lg:col-span-2"
-         x-data="smartTable('categories', [
-            { key: 'name', label: 'Name' },
-            { key: 'order', label: 'Order' },
-            { key: 'items', label: 'Items' },
-            { key: 'visible', label: 'Visible' },
-         ])">
-        <div class="mb-3 flex items-center justify-between">
-            <div class="text-xs font-medium text-stone-500">Click column headers to sort</div>
+         x-data="{
+            q: '',
+            ...smartTable('categories', [
+                { key: 'name', label: 'Name' },
+                { key: 'order', label: 'Order' },
+                { key: 'items', label: 'Items' },
+                { key: 'visible', label: 'Visible' },
+            ])
+         }">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <input type="search" x-model="q" placeholder="Search categories…" class="input w-56 py-1.5 text-xs">
             <x-table-columns />
         </div>
 
@@ -36,7 +39,7 @@
                 </thead>
                 <tbody x-ref="tbody">
                 @forelse ($categories as $c)
-                    <tr data-row x-data="{ edit: false }">
+                    <tr data-row x-data="{ edit: false }" x-show="!q.trim() || @js(strtolower($c->name)).includes(q.trim().toLowerCase())">
                         <td x-show="isVisible('name')" data-sort="{{ $c->name }}">
                             <input form="upd-{{ $c->id }}" name="name" value="{{ $c->name }}"
                                    class="input py-1.5"
@@ -53,9 +56,15 @@
                             <a href="{{ route('admin.menu.index', ['category' => $c->id]) }}" class="font-semibold text-brand-700 hover:underline">{{ $c->menu_items_count }}</a>
                         </td>
                         <td x-show="isVisible('visible')" data-sort="{{ $c->is_active ? 1 : 0 }}">
-                            <input form="upd-{{ $c->id }}" type="hidden" name="is_active" value="0">
-                            <input form="upd-{{ $c->id }}" type="checkbox" name="is_active" value="1" @checked($c->is_active) onchange="document.getElementById('upd-{{ $c->id }}').submit()"
-                                   class="size-4 rounded border-stone-300 text-brand-600 focus:ring-brand-500">
+                            <form method="POST" action="{{ route('admin.categories.update', $c) }}" class="inline">
+                                @csrf @method('PUT')
+                                <input type="hidden" name="name" value="{{ $c->name }}">
+                                <input type="hidden" name="sort_order" value="{{ $c->sort_order }}">
+                                <input type="hidden" name="is_active" value="{{ $c->is_active ? 0 : 1 }}">
+                                <button type="submit" class="badge cursor-pointer transition {{ $c->is_active ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200 hover:bg-brand-100' : 'bg-red-50 text-red-600 ring-1 ring-red-200 hover:bg-red-100' }}">
+                                    {{ $c->is_active ? 'Active' : 'Inactive' }}
+                                </button>
+                            </form>
                         </td>
                         <td class="text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5">

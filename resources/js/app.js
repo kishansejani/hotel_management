@@ -193,7 +193,7 @@ document.addEventListener('alpine:init', () => {
         en: {
             Home: 'Home', Menu: 'Menu', Orders: 'Orders', Checkout: 'Checkout',
             'Book Slot': 'Book Slot', History: 'History', Reviews: 'Reviews', Profile: 'Profile', 'Log out': 'Log out',
-            'Table Tab': 'Table Tab', Track: 'Track', 'Search dishes…': 'Search dishes…', ADD: 'ADD', 'Not available': 'Not available',
+            'Table Tab': 'Table Tab', Track: 'Track', 'Search dishes…': 'Search dishes…', ADD: 'ADD', Cart: 'Cart', 'Not available': 'Not available',
             'View Cart →': 'View Cart →', 'Your Cart': 'Your Cart', Subtotal: 'Subtotal', Tax: 'Tax', 'Order Total': 'Order Total',
             'Place Order': 'Place Order', 'Sending to kitchen…': 'Sending to kitchen…', 'Add to Cart': 'Add to Cart', 'Pure Veg': 'Pure Veg',
             'Select Portion': 'Select Portion', 'Jain Preparation': 'Jain Preparation', 'No onion, no garlic': 'No onion, no garlic',
@@ -209,7 +209,7 @@ document.addEventListener('alpine:init', () => {
         gu: {
             Home: 'હોમ', Menu: 'મેનુ', Orders: 'ઓર્ડર', Checkout: 'બિલ',
             'Book Slot': 'સ્લોટ બુક', History: 'હિસ્ટ્રી', Reviews: 'રિવ્યુ', Profile: 'પ્રોફાઇલ', 'Log out': 'લૉગ આઉટ',
-            'Table Tab': 'ટેબલ બિલ', Track: 'ટ્રેક', 'Search dishes…': 'વાનગી શોધો…', ADD: 'ઉમેરો', 'Not available': 'ઉપલબ્ધ નથી',
+            'Table Tab': 'ટેબલ બિલ', Track: 'ટ્રેક', 'Search dishes…': 'વાનગી શોધો…', ADD: 'ઉમેરો', Cart: 'કાર્ટ', 'Not available': 'ઉપલબ્ધ નથી',
             'View Cart →': 'કાર્ટ જુઓ →', 'Your Cart': 'તમારું કાર્ટ', Subtotal: 'સબટોટલ', Tax: 'ટેક્સ', 'Order Total': 'કુલ રકમ',
             'Place Order': 'ઓર્ડર કરો', 'Sending to kitchen…': 'રસોડામાં મોકલાઈ રહ્યું છે…', 'Add to Cart': 'કાર્ટમાં ઉમેરો', 'Pure Veg': 'શુદ્ધ શાકાહારી',
             'Select Portion': 'પોર્શન પસંદ કરો', 'Jain Preparation': 'જૈન બનાવટ', 'No onion, no garlic': 'ડુંગળી-લસણ વગર',
@@ -225,7 +225,7 @@ document.addEventListener('alpine:init', () => {
         hi: {
             Home: 'होम', Menu: 'मेनू', Orders: 'ऑर्डर', Checkout: 'बिल',
             'Book Slot': 'स्लॉट बुक', History: 'हिस्ट्री', Reviews: 'रिव्यू', Profile: 'प्रोफ़ाइल', 'Log out': 'लॉग आउट',
-            'Table Tab': 'टेबल बिल', Track: 'ट्रैक', 'Search dishes…': 'डिश खोजें…', ADD: 'जोड़ें', 'Not available': 'उपलब्ध नहीं',
+            'Table Tab': 'टेबल बिल', Track: 'ट्रैक', 'Search dishes…': 'डिश खोजें…', ADD: 'जोड़ें', Cart: 'कार्ट', 'Not available': 'उपलब्ध नहीं',
             'View Cart →': 'कार्ट देखें →', 'Your Cart': 'आपका कार्ट', Subtotal: 'सबटोटल', Tax: 'टैक्स', 'Order Total': 'कुल राशि',
             'Place Order': 'ऑर्डर करें', 'Sending to kitchen…': 'किचन में भेजा जा रहा है…', 'Add to Cart': 'कार्ट में जोड़ें', 'Pure Veg': 'शुद्ध शाकाहारी',
             'Select Portion': 'पोर्शन चुनें', 'Jain Preparation': 'जैन तैयारी', 'No onion, no garlic': 'बिना प्याज़-लहसुन',

@@ -87,7 +87,7 @@
             <x-select name="status"
                       :options="\App\Models\TableSlot::STATUSES"
                       :value="request('status')"
-                      placeholder="All statuses"
+                      placeholder="All status"
                       :auto-submit="true"
                       class="w-40" />
             <input type="date" name="date" value="{{ request('date') }}" class="input w-40 py-2" onchange="this.form.submit()">
@@ -116,7 +116,7 @@
             @forelse ($slots as $s)
                 <tr data-row>
                     <td x-show="isVisible('date')" data-sort="{{ $s->booking_date->format('Y-m-d') . ' ' . $s->start_time }}" class="whitespace-nowrap">
-                        <div class="font-semibold text-stone-900">{{ $s->booking_date->format('d M Y') }}</div>
+                        <div class="font-semibold text-stone-900">{{ $s->booking_date->format('d-M-Y') }}</div>
                         <div class="text-xs font-medium text-brand-700">{{ $s->time_range }}</div>
                     </td>
                     <td x-show="isVisible('table')" class="font-medium text-stone-800">{{ $s->diningTable?->name }}</td>
@@ -233,7 +233,7 @@
                             <div class="flex items-center justify-between rounded-xl bg-white p-3 ring-1 ring-stone-200">
                                 <div>
                                     <div class="text-sm font-bold text-stone-900">
-                                        {{ $ov->override_date->format('d M Y') }}
+                                        {{ $ov->override_date->format('d-M-Y') }}
                                         @if ($ov->label)<span class="ml-1 text-xs font-semibold text-brand-700">· {{ $ov->label }}</span>@endif
                                     </div>
                                     <div class="text-xs text-stone-500">

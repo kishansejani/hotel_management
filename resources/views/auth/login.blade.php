@@ -70,8 +70,10 @@
                         <button type="button" @click="otpStep = 1; err = ''; demoOtp = ''" class="font-semibold text-brand-600 hover:underline">Change</button>
                     </div>
 
-                    <div x-show="demoOtp" class="rounded-xl bg-brand-50 px-3.5 py-2.5 text-center text-xs font-semibold text-brand-800 ring-1 ring-brand-200">
-                        Demo OTP: <span class="ml-1 font-mono text-sm font-bold tracking-widest" x-text="demoOtp"></span>
+                    <div x-show="demoOtp" class="grid grid-cols-6 gap-2">
+                        <template x-for="(d, idx) in String(demoOtp || '').split('')" :key="idx">
+                            <div class="grid h-11 place-items-center rounded-xl bg-brand-50 font-mono text-lg font-extrabold text-brand-800 ring-1 ring-brand-200" x-text="d"></div>
+                        </template>
                     </div>
 
                     <div x-show="needsName">
@@ -80,8 +82,7 @@
                     </div>
 
                     <div>
-                        <label class="label" for="cust_otp">Enter 6-Digit OTP</label>
-                        <input id="cust_otp" x-model.trim="otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="123456" class="input text-center font-mono text-lg font-bold tracking-[0.35em]">
+                        <input id="cust_otp" x-model.trim="otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="Enter 6-digit OTP" class="input text-center font-mono text-base font-bold tracking-widest placeholder:font-sans placeholder:text-sm placeholder:font-medium placeholder:tracking-normal">
                     </div>
 
                     <p x-show="err" x-cloak class="text-sm font-medium text-red-600" x-text="err"></p>

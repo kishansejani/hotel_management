@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['title' => $table->name])
 
-@section('actions')
+@section('back')
     <a href="{{ route('admin.tables.index') }}" class="btn-light btn-sm">← Tables</a>
 @endsection
 
@@ -40,7 +40,7 @@
                     <td x-show="isVisible('status')" data-sort="{{ $o->status }}"><x-status :status="$o->status" /></td>
                     <td x-show="isVisible('payment')" data-sort="{{ $o->payment_status }}"><x-status :status="$o->payment_status" /></td>
                     <td x-show="isVisible('total')" data-sort="{{ $o->total }}" class="font-semibold">{{ \App\Models\Setting::money($o->total) }}</td>
-                    <td x-show="isVisible('time')" data-sort="{{ $o->created_at->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $o->created_at->format('d M, h:i A') }}</td>
+                    <td x-show="isVisible('time')" data-sort="{{ $o->created_at->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $o->created_at->format('d-M-Y, h:i A') }}</td>
                 </tr>
             @empty
                 <tr><td colspan="6" class="py-8 text-center text-stone-500">No orders for this table yet.</td></tr>

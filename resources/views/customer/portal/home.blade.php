@@ -70,7 +70,7 @@
                     <div x-show="activeTable === '{{ $s->diningTable?->code }}'" x-cloak
                          class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand-50/60 p-3.5 ring-1 ring-brand-200/70">
                         <div>
-                            <div class="font-bold text-stone-900">{{ $s->diningTable?->name }} · {{ $s->booking_date->format('d M Y') }}</div>
+                            <div class="font-bold text-stone-900">{{ $s->diningTable?->name }} · {{ $s->booking_date->format('d-M-Y') }}</div>
                             <div class="text-xs font-medium text-brand-700">{{ $s->time_range }} ({{ $s->items->count() }} pre-ordered items)</div>
                         </div>
                         <span class="badge bg-brand-600 text-white">{{ \App\Models\TableSlot::STATUSES[$s->status] ?? $s->status }}</span>

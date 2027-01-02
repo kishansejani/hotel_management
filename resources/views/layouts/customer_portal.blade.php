@@ -31,9 +31,6 @@
                 <button type="button" @click="$store.lang.set('gu')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'gu' ? 'bg-brand-600 text-white' : 'text-stone-500'">ગુજ</button>
                 <button type="button" @click="$store.lang.set('hi')" class="rounded-full px-2 py-1 transition" :class="$store.lang.current === 'hi' ? 'bg-brand-600 text-white' : 'text-stone-500'">हिं</button>
             </div>
-            <form method="POST" action="{{ route('customer.logout') }}">@csrf
-                <button class="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-red-600 ring-1 ring-stone-200 transition hover:bg-red-50" x-data x-text="$store.lang.t('Log out')">Log out</button>
-            </form>
         </div>
     </header>
 
@@ -56,10 +53,25 @@
     <div class="grid grid-cols-5">
         @foreach ($nav as [$route, $label, $icon])
             @php $active = request()->routeIs($route); @endphp
-            <a href="{{ route($route) }}" class="flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold {{ $active ? 'text-brand-600' : 'text-stone-400' }}">
-                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg>
-                <span x-data x-text="$store.lang.t(@js($label))">{{ $label }}</span>
-            </a>
+            @if ($route === 'customer.portal.profile')
+                <div class="group relative flex flex-col items-center" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                    <div x-show="open" x-cloak class="absolute bottom-full right-1 mb-2 w-36 rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-stone-200">
+                        <a href="{{ route('customer.portal.profile') }}" class="block rounded-xl px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-brand-50 hover:text-brand-700" x-text="$store.lang.t('Profile')">Profile</a>
+                        <form method="POST" action="{{ route('customer.logout') }}">@csrf
+                            <button type="submit" class="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-600 hover:bg-red-50" x-text="$store.lang.t('Log out')">Log out</button>
+                        </form>
+                    </div>
+                    <a href="{{ route($route) }}" class="flex w-full flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold {{ $active ? 'text-brand-600' : 'text-stone-400' }}">
+                        <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg>
+                        <span x-data x-text="$store.lang.t(@js($label))">{{ $label }}</span>
+                    </a>
+                </div>
+            @else
+                <a href="{{ route($route) }}" class="flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold {{ $active ? 'text-brand-600' : 'text-stone-400' }}">
+                    <svg class="size-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="{{ $icon }}"/></svg>
+                    <span x-data x-text="$store.lang.t(@js($label))">{{ $label }}</span>
+                </a>
+            @endif
         @endforeach
     </div>
 </nav>

@@ -70,7 +70,7 @@
                                     </template>
                                     <template x-if="item.available">
                                         <div>
-                                            <button type="button" x-show="!$store.cart.qty(item.id)" @click="onAddClick(item)" class="btn-sm rounded-lg bg-brand-50 px-5 py-1.5 text-sm font-bold text-brand-700 ring-1 ring-brand-200" x-text="$store.lang.t('ADD')">ADD</button>
+                                            <button type="button" x-show="!$store.cart.qty(item.id)" @click="onAddClick(item)" class="btn-sm rounded-lg bg-brand-50 px-5 py-1.5 text-sm font-bold text-brand-700 ring-1 ring-brand-200" x-text="$store.lang.t('Cart')">Cart</button>
                                             <div x-show="$store.cart.qty(item.id)" class="flex items-center rounded-lg bg-brand-600 text-white">
                                                 <button @click="$store.cart.dec(item.id)" class="px-3 py-1.5 font-bold">−</button>
                                                 <span class="min-w-6 text-center text-sm font-bold" x-text="$store.cart.qty(item.id)"></span>

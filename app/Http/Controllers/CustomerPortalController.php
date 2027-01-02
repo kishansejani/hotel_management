@@ -61,7 +61,7 @@ class CustomerPortalController extends Controller
             ->get()
             ->map(fn ($o) => [
                 'date' => $o->override_date->toDateString(),
-                'formatted' => $o->override_date->format('d M Y'),
+                'formatted' => $o->override_date->format('d-M-Y'),
                 'label' => $o->label ?: 'Closed',
             ])
             ->values();
@@ -211,7 +211,7 @@ class CustomerPortalController extends Controller
             $customer->phone,
             $customer->display_name,
             $tableNames,
-            $slot->booking_date->format('d M Y'),
+            $slot->booking_date->format('d-M-Y'),
             $slot->time_range
         );
 

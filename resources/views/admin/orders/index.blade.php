@@ -16,7 +16,7 @@
             <x-select name="status"
                       :options="\App\Models\Order::STATUSES"
                       :value="request('status')"
-                      placeholder="All statuses"
+                      placeholder="All status"
                       :auto-submit="true"
                       class="w-40" />
 
@@ -99,7 +99,7 @@
                         @if ($o->payment_method)<div class="mt-0.5 text-[11px] text-stone-500">{{ \App\Models\Order::PAYMENT_METHODS[$o->payment_method] ?? $o->payment_method }}</div>@endif
                     </td>
                     <td x-show="isVisible('total')" data-sort="{{ $o->total }}" class="font-semibold">{{ \App\Models\Setting::money($o->total) }}</td>
-                    <td x-show="isVisible('time')" data-sort="{{ $o->created_at->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $o->created_at->format('d M, h:i A') }}</td>
+                    <td x-show="isVisible('time')" data-sort="{{ $o->created_at->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $o->created_at->format('d-M-Y, h:i A') }}</td>
                     <td class="text-right">
                         <a href="{{ route('admin.orders.show', $o) }}"
                            class="inline-flex size-8 items-center justify-center rounded-lg text-stone-500 ring-1 ring-stone-200 transition hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200"

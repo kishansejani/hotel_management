@@ -57,7 +57,7 @@ class SalesReport
             $key = $day->toDateString();
             $out[] = [
                 'date' => $key,
-                'label' => $day->format('d M'),
+                'label' => $day->format('d-M-Y'),
                 'total' => $rows[$key]['total'] ?? 0,
                 'orders' => $rows[$key]['orders'] ?? 0,
             ];
@@ -113,7 +113,7 @@ class SalesReport
 
         return implode("\n", array_filter([
             "*{$name} — Daily Sales Report*",
-            "Date: *{$day->format('d M Y')}*",
+            "Date: *{$day->format('d-M-Y')}*",
             '━━━━━━━━━━━━━━━━━━',
             '*Summary*',
             '• Total Orders: *' . $count . '*',

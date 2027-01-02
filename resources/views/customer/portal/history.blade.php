@@ -19,7 +19,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-stone-900">{{ $s->diningTable?->name }}</span>
-                            <span class="text-xs font-medium text-stone-500">{{ $s->booking_date->format('d M Y') }} · {{ $s->time_range }}</span>
+                            <span class="text-xs font-medium text-stone-500">{{ $s->booking_date->format('d-M-Y') }} · {{ $s->time_range }}</span>
                         </div>
                         @if ($s->items->isNotEmpty())
                             <div class="mt-1.5 text-xs text-stone-600">
@@ -40,7 +40,7 @@
                         </span>
                         @if ($s->status === 'booked')
                             <button type="button"
-                                    @click="cancelUrl = @js(route('customer.portal.slots.cancel', $s)); cancelInfo = @js(($s->diningTable?->name ?? 'Table') . ' · ' . $s->booking_date->format('d M Y') . ' (' . $s->time_range . ')'); reason = ''; cancelOpen = true"
+                                    @click="cancelUrl = @js(route('customer.portal.slots.cancel', $s)); cancelInfo = @js(($s->diningTable?->name ?? 'Table') . ' · ' . $s->booking_date->format('d-M-Y') . ' (' . $s->time_range . ')'); reason = ''; cancelOpen = true"
                                     class="btn-light btn-sm text-red-600 hover:bg-red-50">Cancel</button>
                         @endif
                     </div>
@@ -61,7 +61,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div>
                         <div class="font-bold text-stone-900">#{{ $o->order_number }} · {{ $o->diningTable?->name }}</div>
-                        <div class="mt-0.5 text-xs text-stone-500">{{ $o->created_at->format('d M Y, h:i A') }}</div>
+                        <div class="mt-0.5 text-xs text-stone-500">{{ $o->created_at->format('d-M-Y, h:i A') }}</div>
                         <div class="mt-1 text-xs text-stone-600">{{ $o->items->map(fn($i) => $i->quantity.'× '.$i->name)->implode(', ') }}</div>
                     </div>
                     <div class="text-right">

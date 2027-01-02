@@ -105,8 +105,8 @@ class SalesController extends Controller
 
             $days = max(1, (int) $from->copy()->startOfDay()->diffInDays($to->copy()->startOfDay()) + 1);
             $periodLabel = $from->isSameDay($to)
-                ? $from->format('d M Y')
-                : $from->format('d M Y') . ' – ' . $to->format('d M Y');
+                ? $from->format('d-M-Y')
+                : $from->format('d-M-Y') . ' – ' . $to->format('d-M-Y');
         } else {
             $days = in_array((int) $request->days, [7, 14, 30, 90], true) ? (int) $request->days : 30;
             $from = now()->subDays($days - 1)->startOfDay();

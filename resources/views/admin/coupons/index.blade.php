@@ -78,7 +78,7 @@
                             Rs {{ number_format($c->min_order, 0) }}
                         </td>
                         <td x-show="isVisible('expiry')" data-sort="{{ $c->expires_at?->format('Y-m-d') ?? '9999-12-31' }}" class="text-xs text-stone-500">
-                            {{ $c->expires_at?->format('d M Y') ?? 'No expiry' }}
+                            {{ $c->expires_at?->format('d-M-Y') ?? 'No expiry' }}
                         </td>
                         <td x-show="isVisible('active')" data-sort="{{ $c->is_active ? 1 : 0 }}">
                             <form method="POST" action="{{ route('admin.coupons.update', $c) }}" class="inline">

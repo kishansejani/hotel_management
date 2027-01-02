@@ -97,16 +97,14 @@
                 <button class="btn-primary btn-sm w-full">Save changes</button>
             </form>
             @if ($t->open_orders_count)
+                @php
+                    $transferOpts = $tables->where('id', '!=', $t->id)->where('is_active', true)
+                        ->mapWithKeys(fn ($o) => [$o->id => $o->name . ($o->open_orders_count ? ' (Occupied)' : '')])
+                        ->all();
+                @endphp
                 <form method="POST" action="{{ route('admin.tables.transfer', $t) }}" class="mt-3 flex items-center gap-1.5 border-t border-stone-100 pt-3">
                     @csrf
-                    <select name="target_table_id" required class="input py-1.5 text-xs flex-1">
-                        <option value="">Transfer / Merge to...</option>
-                        @foreach ($tables as $other)
-                            @if ($other->id !== $t->id && $other->is_active)
-                                <option value="{{ $other->id }}">{{ $other->name }}{{ $other->open_orders_count ? ' (Occupied)' : '' }}</option>
-                            @endif
-                        @endforeach
-                    </select>
+                    <x-select name="target_table_id" :options="$transferOpts" placeholder="Transfer / Merge to..." size="sm" class="flex-1 min-w-0" />
                     <button type="submit" class="btn-light btn-sm shrink-0 text-brand-700">Move</button>
                 </form>
             @endif

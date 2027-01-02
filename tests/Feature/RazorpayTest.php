@@ -77,7 +77,7 @@ class RazorpayTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $pdfRes->getContent());
 
         $owner = User::where('role', 'owner')->first();
-        $this->actingAs($owner)->get('/admin/payments')->assertOk()->assertSee('order_TEST123');
+        $this->actingAs($owner)->get('/admin/payments')->assertOk()->assertSee('Table 05')->assertSee('Online');
     }
 
     public function test_webhook_marks_paid_and_rejects_bad_signature(): void

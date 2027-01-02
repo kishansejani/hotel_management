@@ -66,4 +66,11 @@
         <button class="btn-primary px-6 py-3">Save Profile</button>
     </div>
 </form>
+
+<form method="POST" action="{{ route('customer.logout') }}" class="mt-4">
+    @csrf
+    <button type="submit" class="w-full rounded-2xl bg-red-50 py-3 text-sm font-bold text-red-600 ring-1 ring-red-200 transition hover:bg-red-100">
+        Log out
+    </button>
+</form>
 @endsection

@@ -1,6 +1,61 @@
 @extends('layouts.admin', ['title' => 'Staff'])
 
 @section('content')
+<div class="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-brand-600"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Staff</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $staff->count() }}</div>
+                <div class="mt-1 text-xs font-medium text-brand-700">{{ $staff->where('is_active', true)->count() }} active</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 015-3.9m10-6.1a3 3 0 11-6 0 3 3 0 016 0zM9 8a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </span>
+        </div>
+    </div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-sky-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Owners</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $staff->where('role', 'owner')->count() }}</div>
+                <div class="mt-1 text-xs font-medium text-sky-700">Admin access</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </span>
+        </div>
+    </div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-saffron-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Kitchen Staff</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $staff->where('role', 'kitchen')->count() }}</div>
+                <div class="mt-1 text-xs font-medium text-stone-400">KDS operators</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-saffron-50 text-saffron-600 ring-1 ring-saffron-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 12c2-2.96 0-7-1-8 0 3.038-1.773 4.741-3 6-1.226 1.26-2 3.24-2 5a6 6 0 1012 0c0-1.532-1.056-3.94-2-5-1.786 3-2.791 3-4 2z"/></svg>
+            </span>
+        </div>
+    </div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-emerald-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Waiters</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $staff->where('role', 'waiter')->count() }}</div>
+                <div class="mt-1 text-xs font-medium text-emerald-700">Floor service</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+            </span>
+        </div>
+    </div>
+</div>
+
 <div class="grid gap-6 lg:grid-cols-3">
     <form method="POST" action="{{ route('admin.staff.store') }}" class="card h-fit space-y-4 p-5">
         @csrf
@@ -14,7 +69,7 @@
         </div>
         <div><label class="label">Password</label><input name="password" type="password" required minlength="6" class="input"></div>
         <button class="btn-primary w-full">Add</button>
-        <p class="text-xs text-stone-500"><b>Owner</b>: everything · <b>Kitchen</b>: Kitchen Display · <b>Waiter</b>: table requests, serving &amp; payments.</p>
+        
     </form>
 
     <div class="space-y-3 lg:col-span-2">

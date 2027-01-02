@@ -2,17 +2,41 @@
 
 @section('content')
 <div class="mb-6 grid gap-4 sm:grid-cols-3">
-    <div class="card p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Paid Sales ({{ \Carbon\Carbon::parse($from)->format('d M') }} – {{ \Carbon\Carbon::parse($to)->format('d M') }})</div>
-        <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ \App\Models\Setting::money($totalSales) }}</div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-sky-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Paid Sales ({{ \Carbon\Carbon::parse($from)->format('d-M-Y') }} – {{ \Carbon\Carbon::parse($to)->format('d-M-Y') }})</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ \App\Models\Setting::money($totalSales) }}</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+        </div>
     </div>
-    <div class="card p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Expenses</div>
-        <div class="mt-2 text-2xl font-extrabold text-red-600">{{ \App\Models\Setting::money($totalExpenses) }}</div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-red-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Expenses</div>
+                <div class="mt-2 text-2xl font-extrabold text-red-600">{{ \App\Models\Setting::money($totalExpenses) }}</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-red-50 text-red-600 ring-1 ring-red-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </span>
+        </div>
     </div>
-    <div class="card p-5 {{ $netProfit >= 0 ? 'bg-brand-50/60 ring-brand-200' : 'bg-red-50/60 ring-red-200' }}">
-        <div class="text-xs font-semibold uppercase tracking-wider {{ $netProfit >= 0 ? 'text-brand-700' : 'text-red-700' }}">Net Profit</div>
-        <div class="mt-2 text-2xl font-extrabold {{ $netProfit >= 0 ? 'text-brand-800' : 'text-red-700' }}">{{ \App\Models\Setting::money($netProfit) }}</div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md {{ $netProfit >= 0 ? 'bg-brand-50/40' : 'bg-red-50/40' }}">
+        <div class="absolute inset-x-0 top-0 h-1 {{ $netProfit >= 0 ? 'bg-brand-600' : 'bg-red-600' }}"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider {{ $netProfit >= 0 ? 'text-brand-700' : 'text-red-700' }}">Net Profit</div>
+                <div class="mt-2 text-2xl font-extrabold {{ $netProfit >= 0 ? 'text-brand-800' : 'text-red-700' }}">{{ \App\Models\Setting::money($netProfit) }}</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl {{ $netProfit >= 0 ? 'bg-brand-100 text-brand-700 ring-1 ring-brand-200' : 'bg-red-100 text-red-700 ring-1 ring-red-200' }}">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </span>
+        </div>
     </div>
 </div>
 
@@ -77,7 +101,7 @@
                 @forelse ($expenses as $e)
                     <tr data-row>
                         <td x-show="isVisible('date')" data-sort="{{ $e->expense_date->format('Y-m-d') }}" class="text-xs text-stone-500 whitespace-nowrap">
-                            {{ $e->expense_date->format('d M Y') }}
+                            {{ $e->expense_date->format('d-M-Y') }}
                         </td>
                         <td x-show="isVisible('title')" data-sort="{{ $e->title }}">
                             <div class="font-semibold text-stone-900">{{ $e->title }}</div>

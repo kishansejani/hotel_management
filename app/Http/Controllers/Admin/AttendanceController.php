@@ -88,18 +88,29 @@ class AttendanceController extends Controller
             'work_date' => ['required', 'date'],
             'shift' => ['required', 'in:' . implode(',', StaffAttendance::SHIFTS)],
             'status' => ['required', 'in:' . implode(',', array_keys(StaffAttendance::STATUSES))],
-            'check_in' => ['nullable', 'string', 'max:10'],
-            'check_out' => ['nullable', 'string', 'max:10'],
+            'check_in_on' => ['nullable', 'boolean'],
+            'check_out_on' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $existing = StaffAttendance::where('user_id', $data['user_id'])
+            ->whereDate('work_date', $data['work_date'])
+            ->first();
+
+        $checkIn = $request->boolean('check_in_on')
+            ? ($existing?->check_in ?: now()->format('H:i:s'))
+            : null;
+        $checkOut = $request->boolean('check_out_on')
+            ? ($existing?->check_out ?: now()->format('H:i:s'))
+            : null;
 
         StaffAttendance::updateOrCreate(
             ['user_id' => $data['user_id'], 'work_date' => $data['work_date']],
             [
                 'shift' => $data['shift'],
                 'status' => $data['status'],
-                'check_in' => ($data['check_in'] ?? null) ?: null,
-                'check_out' => ($data['check_out'] ?? null) ?: null,
+                'check_in' => $checkIn,
+                'check_out' => $checkOut,
                 'notes' => ($data['notes'] ?? null) ?: null,
             ]
         );
@@ -157,7 +168,7 @@ class AttendanceController extends Controller
 
             foreach ($data['records'] as $r) {
                 fputcsv($out, [
-                    $r->work_date->format('d M Y'),
+                    $r->work_date->format('d-M-Y'),
                     $r->work_date->format('l'),
                     $r->shift,
                     StaffAttendance::STATUSES[$r->status] ?? $r->status,
@@ -184,7 +195,7 @@ class AttendanceController extends Controller
             if ($from->gt($to)) {
                 [$from, $to] = [$to->copy()->startOfDay(), $from->copy()->endOfDay()];
             }
-            $periodLabel = $from->isSameDay($to) ? $from->format('d M Y') : $from->format('d M Y') . ' – ' . $to->format('d M Y');
+            $periodLabel = $from->isSameDay($to) ? $from->format('d-M-Y') : $from->format('d-M-Y') . ' – ' . $to->format('d-M-Y');
         } else {
             [$from, $to, $periodLabel] = match ($range) {
                 'week' => [now()->startOfWeek()->startOfDay(), now()->endOfDay(), 'This Week'],

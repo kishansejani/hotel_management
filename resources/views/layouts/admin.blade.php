@@ -30,10 +30,15 @@
 <aside class="fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col border-r border-stone-200/80 bg-white text-stone-700 transition-transform lg:translate-x-0"
        :class="nav && 'translate-x-0'">
     <div class="flex items-center gap-3 border-b border-stone-100 px-5 py-5">
-        <div class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-white shadow-xs">
-            <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>
-            </svg>
+        @php $brandLogo = \App\Models\Setting::get('restaurant_logo'); @endphp
+        <div class="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-600 text-white shadow-xs">
+            @if ($brandLogo)
+                <img src="{{ asset('storage/' . $brandLogo) }}" alt="Logo" class="size-full object-cover">
+            @else
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>
+                </svg>
+            @endif
         </div>
         <div class="min-w-0">
             <div class="truncate font-display text-lg font-bold text-stone-900">{{ \App\Models\Setting::get('restaurant_name') }}</div>
@@ -103,7 +108,14 @@
             <span x-show="counts.orders + counts.payments > 0" x-cloak x-text="counts.orders + counts.payments" class="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white"></span>
             <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <h1 class="text-lg font-bold text-stone-900">{{ $title ?? 'Dashboard' }}</h1>
+        <div class="flex items-center gap-2.5 min-w-0">
+            @hasSection('back')
+                @yield('back')
+            @elseif (! request()->routeIs('admin.dashboard'))
+                <a href="{{ route('admin.dashboard') }}" class="btn-light btn-sm shrink-0">← Back</a>
+            @endif
+            <h1 class="truncate text-lg font-bold text-stone-900">{{ $title ?? 'Dashboard' }}</h1>
+        </div>
         <div class="ml-auto flex items-center gap-2">@yield('actions')</div>
     </header>
     <main class="p-4 sm:p-8">

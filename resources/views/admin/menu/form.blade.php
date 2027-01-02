@@ -1,5 +1,9 @@
 @extends('layouts.admin', ['title' => $item->exists ? 'Edit: '.$item->name : 'Add menu item'])
 
+@section('back')
+    <a href="{{ route('admin.menu.index') }}" class="btn-light btn-sm">← Menu</a>
+@endsection
+
 @section('content')
 <form method="POST" enctype="multipart/form-data"
       action="{{ $item->exists ? route('admin.menu.update', $item) : route('admin.menu.store') }}"

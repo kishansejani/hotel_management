@@ -1,7 +1,10 @@
 @extends('layouts.admin', ['title' => 'Order #'.$order->order_number])
 
-@section('actions')
+@section('back')
     <a href="{{ route('admin.orders.index') }}" class="btn-light btn-sm">← Orders</a>
+@endsection
+
+@section('actions')
     <button onclick="window.print()" class="btn-light btn-sm inline-flex items-center gap-1.5">
         <svg class="size-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
         Print
@@ -16,7 +19,7 @@
             <div>
                 <div class="text-2xl font-bold">#{{ $order->order_number }} · {{ $order->diningTable?->name ?? '—' }}</div>
                 <div class="text-sm text-stone-500">
-                    {{ $order->created_at->format('d M Y, h:i A') }}
+                    {{ $order->created_at->format('d-M-Y, h:i A') }}
                     @if ($order->customer_name)
                         · <span class="font-semibold text-stone-700">{{ $order->customer_name }}</span>
                         @if ($order->customer_phone) ({{ $order->customer_phone }}) @endif

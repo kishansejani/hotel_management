@@ -7,7 +7,8 @@
           x-data="{
               rating: {{ (int) old('rating', 0) }},
               hover: 0,
-              name: @js(old('customer_name', '')),
+              name: @js(old('customer_name', session("guest:{$table->code}.name") ?? auth('customer')->user()?->name ?? '')),
+              lockedName: false,
               init() {
                   if (!this.name) {
                       try {
@@ -15,6 +16,7 @@
                           if (g && g.name) this.name = g.name;
                       } catch {}
                   }
+                  if (this.name) this.lockedName = true;
               }
           }"
           class="card p-6 text-center">
@@ -39,7 +41,7 @@
         <div x-show="rating" x-cloak x-transition class="mt-4 space-y-3 text-left">
             <div>
                 <label class="label">Your Name <span class="text-red-500">*</span></label>
-                <input name="customer_name" x-model="name" required maxlength="80" class="input" placeholder="Enter your name">
+                <input name="customer_name" x-model="name" required maxlength="80" class="input" :readonly="lockedName" :class="lockedName && 'bg-stone-100 text-stone-500 cursor-not-allowed'" placeholder="Enter your name">
                 @error('customer_name')<p class="mt-1 text-xs font-medium text-red-600">{{ $message }}</p>@enderror
             </div>
             <div>

@@ -6,7 +6,7 @@
         <div class="bg-brand-600 px-6 py-7 text-white">
             <div class="mx-auto grid size-16 place-items-center rounded-full bg-white/15 text-3xl">✓</div>
             <h1 class="mt-3 font-display text-2xl font-bold">Payment Successful!</h1>
-            <p class="mt-1 text-sm text-brand-100">{{ $table->name }} · {{ $payment->paid_at?->format('d M Y, h:i A') }}</p>
+            <p class="mt-1 text-sm text-brand-100">{{ $table->name }} · {{ $payment->paid_at?->format('d-M-Y, h:i A') }}</p>
             <div class="mt-3 text-3xl font-extrabold">{{ \App\Models\Setting::money($payment->amount) }}</div>
             @if ($payment->provider_payment_id)
                 <p class="mt-1.5 text-xs text-brand-100/90">Ref: {{ $payment->provider_payment_id }}</p>

@@ -135,7 +135,7 @@
                 <strong>Orders:</strong> {{ $bill['orders']->pluck('order_number')->map(fn($n) => '#'.$n)->implode(', ') }}
             </td>
             <td class="meta-right">
-                <strong>Date:</strong> {{ ($bill['payment']?->paid_at ?? now())->format('d M Y, h:i A') }}<br>
+                <strong>Date:</strong> {{ ($bill['payment']?->paid_at ?? now())->format('d-M-Y, h:i A') }}<br>
                 <strong>Status:</strong>
                 @if ($bill['payment_status'] === 'paid')
                     <span class="badge-paid">PAID</span>

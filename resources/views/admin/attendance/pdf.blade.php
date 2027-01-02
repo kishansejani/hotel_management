@@ -46,7 +46,7 @@
         <tbody>
         @forelse ($records as $r)
             <tr>
-                <td>{{ $r->work_date->format('d M Y') }}</td>
+                <td>{{ $r->work_date->format('d-M-Y') }}</td>
                 <td>{{ $r->work_date->format('D') }}</td>
                 <td>{{ $r->shift }}</td>
                 <td>{{ \App\Models\StaffAttendance::STATUSES[$r->status] ?? $r->status }}</td>

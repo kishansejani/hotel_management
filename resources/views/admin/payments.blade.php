@@ -1,14 +1,5 @@
 @extends('layouts.admin', ['title' => 'Payments'])
 
-@section('actions')
-    <div x-data>
-        <button type="button" @click="$dispatch('open-record-payment')" class="btn-primary btn-sm">
-            <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-            Record payment
-        </button>
-    </div>
-@endsection
-
 @section('content')
 @php $m = fn ($v) => \App\Models\Setting::money($v); @endphp
 
@@ -129,7 +120,6 @@
     { key: 'amount', label: 'Amount' },
     { key: 'method', label: 'Method' },
     { key: 'breakdown', label: 'Cash / Online' },
-    { key: 'ref', label: 'Reference' },
 ])">
     <div class="mb-3 flex items-center justify-between">
        
@@ -147,13 +137,11 @@
                     <x-th-sort col="amount" :index="4" label="Amount" />
                     <x-th-sort col="method" :index="5" label="Method" />
                     <x-th-sort col="breakdown" :index="6" label="Cash / Online" />
-                    <x-th-sort col="ref" :index="7" label="Reference" />
                 </tr>
             </thead>
             <tbody x-ref="tbody">
             @forelse ($orders as $o)
                 @php
-                    $rzp = $o->payment_id ? ($razorpayIds[$o->payment_id] ?? null) : null;
                     $paidAt = $o->paid_at ?? $o->created_at;
                     if ($o->payment_method === 'split') {
                         $cAmt = (float) ($o->cash_amount ?? 0);
@@ -165,7 +153,7 @@
                     }
                 @endphp
                 <tr data-row>
-                    <td x-show="isVisible('date')" data-sort="{{ $paidAt->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $paidAt->format('d M Y, h:i A') }}</td>
+                    <td x-show="isVisible('date')" data-sort="{{ $paidAt->timestamp }}" class="whitespace-nowrap text-stone-500">{{ $paidAt->format('d-M-Y, h:i A') }}</td>
                     <td x-show="isVisible('order')" data-sort="{{ $o->order_number }}">
                         <a href="{{ route('admin.orders.show', $o) }}" class="font-semibold text-brand-700 hover:underline">#{{ $o->order_number }}</a>
                     </td>
@@ -195,93 +183,13 @@
                         @if ($cAmt > 0 && $oAmt > 0)<span class="mx-1 text-stone-300">|</span>@endif
                         @if ($oAmt > 0)<span class="font-medium text-sky-700">Online: {{ $m($oAmt) }}</span>@endif
                     </td>
-                    <td x-show="isVisible('ref')" class="font-mono text-[11px] text-stone-500">
-                        @if ($rzp)
-                            {{ $rzp->provider_order_id }}<br>{{ $rzp->provider_payment_id }}
-                        @else
-                            –
-                        @endif
-                    </td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="py-10 text-center text-stone-500">No payments found for this period.</td></tr>
+                <tr><td colspan="7" class="py-10 text-center text-stone-500">No payments found for this period.</td></tr>
             @endforelse
             </tbody>
         </table>
     </div>
 </div>
 <div class="mt-4">{{ $orders->links() }}</div>
-
-{{-- Modal: Record Cash / Online / Split Payment for an Unpaid Order --}}
-<div x-data="{
-        open: false,
-        orderId: '',
-        orderTotal: 0,
-        method: 'cash',
-        cashAmount: '',
-        orders: @js($unpaidOrders->map(fn($u) => [
-            'id' => $u->id,
-            'label' => '#'.$u->order_number.' · '.($u->diningTable?->name ?? 'Table').' · '.$m($u->total),
-            'total' => (float) $u->total,
-        ])->values()),
-        selectOrder(id) {
-            this.orderId = id;
-            const found = this.orders.find(o => String(o.id) === String(id));
-            this.orderTotal = found ? found.total : 0;
-            this.cashAmount = found ? (found.total / 2).toFixed(2) : '';
-        }
-     }"
-     @open-record-payment.window="open = true"
-     @keydown.escape.window="open = false"
-     x-show="open" x-cloak
-     class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs"
-     @click.self="open = false">
-    <div class="card w-full max-w-md bg-white p-6 shadow-xl">
-        <div class="mb-4 flex items-center justify-between">
-            <h3 class="text-base font-bold text-stone-900">Record Order Payment</h3>
-            <button type="button" @click="open = false" class="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
-                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-        </div>
-
-        @if ($unpaidOrders->isEmpty())
-            <p class="py-6 text-center text-sm text-stone-500">All active orders are already paid!</p>
-        @else
-            <form method="POST" :action="'/admin/orders/' + orderId + '/paid'" class="space-y-4">
-                @csrf
-                <div>
-                    <label class="label">Select Unpaid Order</label>
-                    <select required class="input" x-model="orderId" @change="selectOrder($event.target.value)">
-                        <option value="">Choose order…</option>
-                        <template x-for="o in orders" :key="o.id">
-                            <option :value="o.id" x-text="o.label"></option>
-                        </template>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="label">Payment Method</label>
-                    <select name="method" x-model="method" class="input">
-                        @foreach (\App\Models\Order::PAYMENT_METHODS as $k => $v)
-                            <option value="{{ $k }}">{{ $v }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div x-show="method === 'split' && orderId" x-cloak class="rounded-xl bg-stone-50 p-3.5 ring-1 ring-stone-200 space-y-2">
-                    <div>
-                        <label class="label">Cash Amount Paid</label>
-                        <input type="number" step="0.01" min="0" :max="orderTotal" name="cash_amount" x-model="cashAmount" class="input">
-                    </div>
-                    <div class="flex justify-between text-xs font-semibold text-stone-600">
-                        <span>Remaining Online Amount:</span>
-                        <span class="text-sky-700" x-text="money(Math.max(0, orderTotal - Number(cashAmount || 0)))"></span>
-                    </div>
-                </div>
-
-                <button type="submit" :disabled="!orderId" class="btn-primary w-full">Mark as Paid</button>
-            </form>
-        @endif
-    </div>
-</div>
 @endsection

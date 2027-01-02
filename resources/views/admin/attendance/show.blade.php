@@ -1,6 +1,6 @@
 @extends('layouts.admin', ['title' => $user->name . ' · Attendance Report'])
 
-@section('actions')
+@section('back')
     <a href="{{ route('admin.attendance.index') }}" class="btn-light btn-sm">← Back to Attendance</a>
 @endsection
 
@@ -83,21 +83,53 @@
 
 {{-- Staff Summary Cards --}}
 <div class="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
-    <div class="card p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Logged Days · {{ $periodLabel }}</div>
-        <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $counts['total'] }}</div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-sky-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Logged Days · {{ $periodLabel }}</div>
+                <div class="mt-2 text-2xl font-extrabold text-stone-900">{{ $counts['total'] }}</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </span>
+        </div>
     </div>
-    <div class="card p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Present</div>
-        <div class="mt-2 text-2xl font-extrabold text-brand-700">{{ $counts['present'] }}</div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-brand-600"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Present</div>
+                <div class="mt-2 text-2xl font-extrabold text-brand-700">{{ $counts['present'] }}</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+        </div>
     </div>
-    <div class="card p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Half Day</div>
-        <div class="mt-2 text-2xl font-extrabold text-amber-600">{{ $counts['half_day'] }}</div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-saffron-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Half Day</div>
+                <div class="mt-2 text-2xl font-extrabold text-amber-600">{{ $counts['half_day'] }}</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-saffron-50 text-saffron-600 ring-1 ring-saffron-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+        </div>
     </div>
-    <div class="card p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Absent</div>
-        <div class="mt-2 text-2xl font-extrabold text-red-600">{{ $counts['absent'] }}</div>
+    <div class="card relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="absolute inset-x-0 top-0 h-1 bg-red-500"></div>
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-stone-400">Absent</div>
+                <div class="mt-2 text-2xl font-extrabold text-red-600">{{ $counts['absent'] }}</div>
+            </div>
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-red-50 text-red-600 ring-1 ring-red-100">
+                <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+        </div>
     </div>
 </div>
 
@@ -118,7 +150,7 @@
         <tbody>
         @forelse ($records as $r)
             <tr>
-                <td class="font-semibold text-stone-900 whitespace-nowrap">{{ $r->work_date->format('d M Y') }}</td>
+                <td class="font-semibold text-stone-900 whitespace-nowrap">{{ $r->work_date->format('d-M-Y') }}</td>
                 <td class="text-xs text-stone-500">{{ $r->work_date->format('l') }}</td>
                 <td><span class="badge bg-stone-100 text-stone-700">{{ $r->shift }}</span></td>
                 <td>

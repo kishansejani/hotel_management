@@ -24,7 +24,7 @@
 @php $m = fn ($v) => \App\Models\Setting::money($v); @endphp
 <div class="header">
     <p class="title">{{ $restaurantName }} – Sales Report</p>
-    <div class="sub">Period: <strong>{{ $periodLabel }}</strong> &nbsp;·&nbsp; Generated: {{ now()->format('d M Y, h:i A') }}</div>
+    <div class="sub">Period: <strong>{{ $periodLabel }}</strong> &nbsp;·&nbsp; Generated: {{ now()->format('d-M-Y, h:i A') }}</div>
 </div>
 
 <table class="summary">

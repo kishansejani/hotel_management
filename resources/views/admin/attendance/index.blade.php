@@ -84,7 +84,7 @@
 @if ($isClosedDay)
     <div class="mb-4 flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-700 ring-1 ring-red-200">
         <svg class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-        Restaurant is marked Closed / Holiday on {{ \Carbon\Carbon::parse($date)->format('d M Y') }} ({{ $isClosedDay->label ?: 'Holiday' }}) — Absent / Leave will NOT be deducted from anyone's salary for this date.
+        Restaurant is marked Closed / Holiday on {{ \Carbon\Carbon::parse($date)->format('d-M-Y') }} ({{ $isClosedDay->label ?: 'Holiday' }}) — Absent / Leave will NOT be deducted from anyone's salary for this date.
     </div>
 @endif
 
@@ -139,10 +139,28 @@
                               class="w-32" />
                 </td>
                 <td>
-                    <input form="att-{{ $u->id }}" type="time" name="check_in" value="{{ $rec?->check_in }}" class="input py-1.5 text-xs w-28">
+                    <input form="att-{{ $u->id }}" type="hidden" name="check_in_on" value="0">
+                    <label class="inline-flex cursor-pointer items-center gap-2">
+                        <input form="att-{{ $u->id }}" type="checkbox" name="check_in_on" value="1" @checked((bool) $rec?->check_in)
+                               onchange="document.getElementById('att-{{ $u->id }}').submit()"
+                               class="peer sr-only">
+                        <span class="relative h-5 w-9 rounded-full bg-stone-200 transition peer-checked:bg-brand-600 after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-4"></span>
+                        <span class="text-[11px] font-semibold {{ $rec?->check_in ? 'text-brand-700' : 'text-stone-400' }}">
+                            {{ $rec?->check_in ? \Carbon\Carbon::parse($rec->check_in)->format('h:i A') : 'Off' }}
+                        </span>
+                    </label>
                 </td>
                 <td>
-                    <input form="att-{{ $u->id }}" type="time" name="check_out" value="{{ $rec?->check_out }}" class="input py-1.5 text-xs w-28">
+                    <input form="att-{{ $u->id }}" type="hidden" name="check_out_on" value="0">
+                    <label class="inline-flex cursor-pointer items-center gap-2">
+                        <input form="att-{{ $u->id }}" type="checkbox" name="check_out_on" value="1" @checked((bool) $rec?->check_out)
+                               onchange="document.getElementById('att-{{ $u->id }}').submit()"
+                               class="peer sr-only">
+                        <span class="relative h-5 w-9 rounded-full bg-stone-200 transition peer-checked:bg-brand-600 after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-4"></span>
+                        <span class="text-[11px] font-semibold {{ $rec?->check_out ? 'text-brand-700' : 'text-stone-400' }}">
+                            {{ $rec?->check_out ? \Carbon\Carbon::parse($rec->check_out)->format('h:i A') : 'Off' }}
+                        </span>
+                    </label>
                 </td>
                 <td class="text-xs font-semibold whitespace-nowrap">
                     <span class="text-brand-700">{{ $sum['present'] }}P</span> ·

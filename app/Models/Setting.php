@@ -15,6 +15,7 @@ class Setting extends Model
     public const DEFAULTS = [
         'restaurant_name' => 'Spice Garden',
         'restaurant_tagline' => 'Order from your table',
+        'restaurant_logo' => '',
         'currency' => 'Rs',
         'tax_percent' => '5',
         'wifi_name' => 'SpiceGarden_Guest',

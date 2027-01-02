@@ -37,6 +37,12 @@ html { -webkit-tap-highlight-color: transparent; }
     [role="button"]:not([aria-disabled="true"]) {
         cursor: pointer;
     }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+        accent-color: var(--color-brand-600);
+        cursor: pointer;
+    }
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }

@@ -15,7 +15,7 @@
     @foreach ([
         ['Orders today', $stats['orders_today'], 'bg-brand-600', 'bg-brand-50 text-brand-600 ring-brand-100', 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4', route('admin.orders.index', ['date' => today()->toDateString()])],
         ['Tables', $stats['tables'], 'bg-saffron-500', 'bg-saffron-50 text-saffron-600 ring-saffron-100', 'M4 6h16M4 10h16M8 10v8M16 10v8M6 18h4M14 18h4', route('admin.tables.index')],
-        ['Staff', $stats['staff'], 'bg-sky-500', 'bg-sky-50 text-sky-600 ring-sky-100', 'M17 20h5v-2a4 4 0 00-5-3.9M9 20H2v-2a4 4 0 015-3.9m10-6.1a3 3 0 11-6 0 3 3 0 016 0zM9 8a3 3 0 11-6 0 3 3 0 016 0z', route('admin.staff.index')],
+        ['Staff', $stats['staff'], 'bg-sky-500', 'bg-sky-50 text-sky-600 ring-sky-100', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', route('admin.staff.index')],
         ['Menu items', $stats['menu_items'], 'bg-emerald-500', 'bg-emerald-50 text-emerald-600 ring-emerald-100', 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7', route('admin.menu.index')],
     ] as [$label, $value, $barClass, $iconClass, $iconPath, $href])
         <a href="{{ $href }}" class="card relative flex items-center justify-between gap-4 overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-brand-200">

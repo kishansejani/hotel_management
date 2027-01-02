@@ -114,7 +114,7 @@
                                   :class="activeTable.occupied ? 'bg-saffron-50 text-saffron-700' : 'bg-stone-100 text-stone-500'"
                                   x-text="activeTable.occupied ? (activeTable.payment_status === 'requested' ? 'Bill requested' : 'Occupied') : 'Free'"></span>
                         </div>
-                        <p class="text-xs text-stone-500" x-text="activeTable.seats + ' seats · /t/' + activeTable.code"></p>
+                        <p class="text-xs text-stone-500" x-text="activeTable.seats + ' seats'"></p>
                     </div>
                     <button type="button" @click="selectedCode = null" class="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
                         <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>

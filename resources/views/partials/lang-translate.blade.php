@@ -17,6 +17,22 @@
 </style>
 <div id="google_translate_element" class="hidden notranslate"></div>
 <script>
+    (function () {
+        const clearGoogTrans = () => {
+            const hosts = ['', location.hostname, '.' + location.hostname];
+            const parts = location.hostname.split('.');
+            if (parts.length >= 2) hosts.push('.' + parts.slice(-2).join('.'));
+            hosts.forEach((d) => {
+                const dom = d ? `; domain=${d}` : '';
+                document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/${dom};`;
+            });
+        };
+        if ((localStorage.getItem('cust_lang') || 'en') === 'en') {
+            clearGoogTrans();
+        }
+        window.__clearGoogTrans = clearGoogTrans;
+    })();
+
     document.addEventListener('alpine:init', () => {
         if (!window.Alpine || Alpine.store('lang')) return;
         Alpine.store('lang', {
@@ -27,8 +43,15 @@
                 this.current = next;
                 localStorage.setItem('cust_lang', next);
                 if (next === 'en') {
-                    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-                    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + location.hostname + ';';
+                    const hosts = ['', location.hostname, '.' + location.hostname];
+                    const parts = location.hostname.split('.');
+                    if (parts.length >= 2) hosts.push('.' + parts.slice(-2).join('.'));
+                    hosts.forEach((d) => {
+                        const dom = d ? `; domain=${d}` : '';
+                        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/${dom};`;
+                    });
+                    const combo = document.querySelector('.goog-te-combo');
+                    if (combo) { combo.value = 'en'; combo.dispatchEvent(new Event('change')); }
                     if (prev !== 'en') location.reload();
                     return;
                 }
